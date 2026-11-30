@@ -29,7 +29,7 @@ jrsonnet-evaluator.workspace = true
 jrsonnet-gc.workspace = true
 jrsonnet-stdlib.workspace = true
 mimalloc.workspace = true
-rstest = "0.28"
+rstest.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 

@@ -8,18 +8,19 @@ pub use rowan;
 mod ast;
 mod event;
 mod generated;
+mod grammar;
 mod language;
 mod lex;
-mod marker;
 mod parser;
 mod precedence;
+mod syntax_error;
 mod tests;
 mod token_set;
 
 pub use ast::{AstChildren, AstNode, AstToken};
 pub use generated::{nodes, syntax_kinds::SyntaxKind};
 pub use language::*;
-pub use parser::LocatedSyntaxError;
+pub use syntax_error::LocatedSyntaxError;
 pub use token_set::SyntaxKindSet;
 
 pub fn parse(input: &str) -> (SourceFile, Vec<LocatedSyntaxError>) {
@@ -29,8 +30,9 @@ pub fn parse(input: &str) -> (SourceFile, Vec<LocatedSyntaxError>) {
 		.map(|l| l.kind)
 		.filter(|k| !Trivia::can_cast(*k))
 		.collect();
-	let parser = Parser::new(kinds);
-	let events = parser.parse();
+	let mut parser = Parser::new(kinds);
+	grammar::source_file(&mut parser);
+	let events = parser.finish();
 	let sink = Sink::new(events, &lexemes);
 
 	let parse = sink.finish();

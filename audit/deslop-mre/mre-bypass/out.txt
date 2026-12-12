@@ -1,0 +1,127 @@
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  --> src/y00_control_a.rs:1:1
+  = note: members: y00_control_a, y00_control_b
+  = note: src/y00_control_a.rs:1:1: `y00_control_a` uses `y00_control_b` by 1 item: pong
+  = note: src/y00_control_b.rs:1:1: `y00_control_b` uses `y00_control_a` by 1 item: ping
+    ┌─▶ y00_control_a
+    │     ┃ y00_control_a.rs:1  ping uses pong
+    │     ▼
+    │   y00_control_b
+    │     │ y00_control_b.rs:1  pong uses ping
+    └─────┘
+
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  --> src/y05_ext_trait_concrete_a.rs:3:1
+  = note: members: y05_ext_trait_concrete_a, y05_ext_trait_concrete_b
+  = note: src/y05_ext_trait_concrete_a.rs:3:1: `y05_ext_trait_concrete_a` uses `y05_ext_trait_concrete_b` by 1 item: <Token as PongExt>::pong
+  = note: src/y05_ext_trait_concrete_b.rs:2:1: `y05_ext_trait_concrete_b` uses `y05_ext_trait_concrete_a` by 3 items: Token, PongExt, ping
+    ┌─▶ y05_ext_trait_concrete_a
+    │     ┃ y05_ext_trait_concrete_a.rs:3  ping uses <Token as PongExt>::pong
+    │     ▼
+    │   y05_ext_trait_concrete_b
+    │     │ y05_ext_trait_concrete_b.rs:2  <Token as PongExt>::pong uses Token, PongExt, ping
+    └─────┘
+
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  --> src/y06_forwarder_a.rs:1:1
+  = note: members: y06_forwarder_a, y06_forwarder_b
+  = note: src/y06_forwarder_a.rs:1:1: `y06_forwarder_a` uses `y06_forwarder_b` by 1 item: pong
+  = note: src/y06_forwarder_b.rs:1:1: `y06_forwarder_b` uses `y06_forwarder_a` by 1 item: ping
+    ┌─▶ y06_forwarder_a
+    │     ┃ y06_forwarder_a.rs:1  ping uses pong
+    │     ▼
+    │   y06_forwarder_b
+    │     │ y06_forwarder_b.rs:1  pong uses ping
+    └─────┘
+
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  --> src/y07v_impl_at_home_a.rs:2:1
+  = note: members: y07v_impl_at_home_a, y07v_impl_at_home_b
+  = note: src/y07v_impl_at_home_a.rs:2:1: `y07v_impl_at_home_a` uses `y07v_impl_at_home_b` by 2 items: B, B::pong
+  = note: src/y07v_impl_at_home_b.rs:2:1: `y07v_impl_at_home_b` uses `y07v_impl_at_home_a` by 2 items: A, A::ping
+    ┌─▶ y07v_impl_at_home_a
+    │     ┃ y07v_impl_at_home_a.rs:2  A::ping uses B::{self, pong}
+    │     ▼
+    │   y07v_impl_at_home_b
+    │     │ y07v_impl_at_home_b.rs:2  B::pong uses A::{self, ping}
+    └─────┘
+
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  --> src/y08v_fields_a.rs:1:1
+  = note: members: y08v_fields_a, y08v_fields_b
+  = note: src/y08v_fields_a.rs:1:1: `y08v_fields_a` uses `y08v_fields_b` by 1 item: B
+  = note: src/y08v_fields_b.rs:2:1: `y08v_fields_b` uses `y08v_fields_a` by 1 item: A
+    ┌─▶ y08v_fields_a
+    │     ┃ y08v_fields_a.rs:1  A::b uses B
+    │     ▼
+    │   y08v_fields_b
+    │     │ y08v_fields_b.rs:2  B::a uses A
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/y00_control_a.rs:1:1
+  = note: members: bypass::y00_control_a::ping, bypass::y00_control_b::pong
+  = note: written in: bypass::y00_control_a, bypass::y00_control_b
+  = note: src/y00_control_a.rs:1:1: `bypass::y00_control_a::ping` knows `bypass::y00_control_b::pong` by 1 item: pong
+  = note: src/y00_control_b.rs:1:1: `bypass::y00_control_b::pong` knows `bypass::y00_control_a::ping` by 1 item: ping
+    ┌─▶ bypass::y00_control_a::ping
+    │     ┃ y00_control_a.rs:1  ping uses pong
+    │     ▼
+    │   bypass::y00_control_b::pong
+    │     │ y00_control_b.rs:1  pong uses ping
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/y05_ext_trait_concrete_b.rs:2:1
+  = note: members: bypass::y05_ext_trait_concrete_a::Token, bypass::y05_ext_trait_concrete_a::ping
+  = note: written in: bypass::y05_ext_trait_concrete_a, bypass::y05_ext_trait_concrete_b
+  = note: src/y05_ext_trait_concrete_b.rs:2:1: `bypass::y05_ext_trait_concrete_a::Token` knows `bypass::y05_ext_trait_concrete_a::ping` by 1 item: ping
+  = note: src/y05_ext_trait_concrete_a.rs:3:1: `bypass::y05_ext_trait_concrete_a::ping` knows `bypass::y05_ext_trait_concrete_a::Token` by 2 items: Token, <Token as PongExt>::pong
+    ┌─▶ bypass::y05_ext_trait_concrete_a::Token
+    │     ┃ y05_ext_trait_concrete_b.rs:2  <Token as PongExt>::pong uses ping
+    │     ▼
+    │   bypass::y05_ext_trait_concrete_a::ping
+    │     │ y05_ext_trait_concrete_a.rs:3  ping uses Token, <Token as PongExt>::pong
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/y07h_impl_elsewhere_a.rs:2:1
+  = note: members: bypass::y07h_impl_elsewhere_a::A, bypass::y07h_impl_elsewhere_b::B
+  = note: written in: bypass::y07h_impl_elsewhere_a, bypass::y07h_impl_elsewhere_b
+  = note: src/y07h_impl_elsewhere_a.rs:2:1: `bypass::y07h_impl_elsewhere_a::A` knows `bypass::y07h_impl_elsewhere_b::B` by 2 items: B::pong, B
+  = note: src/y07h_impl_elsewhere_a.rs:3:1: `bypass::y07h_impl_elsewhere_b::B` knows `bypass::y07h_impl_elsewhere_a::A` by 2 items: A, A::ping
+    ┌─▶ bypass::y07h_impl_elsewhere_a::A
+    │     ┃ y07h_impl_elsewhere_a.rs:2  A::ping uses B::{pong, self}
+    │     ▼
+    │   bypass::y07h_impl_elsewhere_b::B
+    │     │ y07h_impl_elsewhere_a.rs:3  B::pong uses A::{self, ping}
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/y07v_impl_at_home_a.rs:2:1
+  = note: members: bypass::y07v_impl_at_home_a::A, bypass::y07v_impl_at_home_b::B
+  = note: written in: bypass::y07v_impl_at_home_a, bypass::y07v_impl_at_home_b
+  = note: src/y07v_impl_at_home_a.rs:2:1: `bypass::y07v_impl_at_home_a::A` knows `bypass::y07v_impl_at_home_b::B` by 2 items: B, B::pong
+  = note: src/y07v_impl_at_home_b.rs:2:1: `bypass::y07v_impl_at_home_b::B` knows `bypass::y07v_impl_at_home_a::A` by 2 items: A, A::ping
+    ┌─▶ bypass::y07v_impl_at_home_a::A
+    │     ┃ y07v_impl_at_home_a.rs:2  A::ping uses B::{self, pong}
+    │     ▼
+    │   bypass::y07v_impl_at_home_b::B
+    │     │ y07v_impl_at_home_b.rs:2  B::pong uses A::{self, ping}
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/y08v_fields_a.rs:1:1
+  = note: members: bypass::y08v_fields_a::A, bypass::y08v_fields_b::B
+  = note: written in: bypass::y08v_fields_a, bypass::y08v_fields_b
+  = note: src/y08v_fields_a.rs:1:1: `bypass::y08v_fields_a::A` knows `bypass::y08v_fields_b::B` by 1 item: B
+  = note: src/y08v_fields_b.rs:2:1: `bypass::y08v_fields_b::B` knows `bypass::y08v_fields_a::A` by 1 item: A
+    ┌─▶ bypass::y08v_fields_a::A
+    │     ┃ y08v_fields_a.rs:1  A::b uses B
+    │     ▼
+    │   bypass::y08v_fields_b::B
+    │     │ y08v_fields_b.rs:2  B::a uses A
+    └─────┘
+
+deslop-please: 10 errors, well done!
+exit=1

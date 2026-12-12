@@ -1,0 +1,134 @@
+diff --git a/crates/jrsonnet-gc/src/backend/marksweep.rs b/crates/jrsonnet-gc/src/backend/marksweep.rs
+index 79b46ab1..e2e10e29 100644
+--- a/crates/jrsonnet-gc/src/backend/marksweep.rs
++++ b/crates/jrsonnet-gc/src/backend/marksweep.rs
+@@ -1,7 +1,7 @@
+ use std::{alloc::Layout, cell::Cell, ptr::NonNull};
+ 
+ use super::{
+-	BackendOps,
++	BackendOps, RememberedCell,
+ 	blocks::{
+ 		self, BLOCK_SIZE, BUMP_START, Block, Bump, CLASS_SIZES, CLASSES, GRANULE, Owner, WORDS,
+ 		alloc_large, free_block, free_bump, free_large, granule_of, large_marked, new_block,
+@@ -9,7 +9,6 @@ use super::{
+ 	},
+ };
+ use crate::{
+-	barrier::RememberedCell,
+ 	gcbox::{Header, RawGc, VTable},
+ 	heap::{Config, HeapError, HeapInner, Stats},
+ 	trace::Visitor,
+diff --git a/crates/jrsonnet-gc/src/backend/mmtk/mod.rs b/crates/jrsonnet-gc/src/backend/mmtk/mod.rs
+index 8ee13490..81e68d4b 100644
+--- a/crates/jrsonnet-gc/src/backend/mmtk/mod.rs
++++ b/crates/jrsonnet-gc/src/backend/mmtk/mod.rs
+@@ -25,9 +25,8 @@ use mmtk::{
+ 	vm::{VMBinding, slot::SimpleSlot},
+ };
+ 
+-use super::BackendOps;
++use super::{BackendOps, RememberedCell};
+ use crate::{
+-	barrier::RememberedCell,
+ 	gcbox::{RawGc, VTable},
+ 	heap::{Config, HeapError, HeapInner, Stats},
+ };
+diff --git a/crates/jrsonnet-gc/src/backend/mmtk/slice.rs b/crates/jrsonnet-gc/src/backend/mmtk/slice.rs
+index d0e7c714..618ac715 100644
+--- a/crates/jrsonnet-gc/src/backend/mmtk/slice.rs
++++ b/crates/jrsonnet-gc/src/backend/mmtk/slice.rs
+@@ -9,7 +9,7 @@ use mmtk::{
+ };
+ 
+ use super::{HEAP_GENERATION, heap_inner};
+-use crate::{barrier::RememberedCell, trace::Visitor};
++use crate::{backend::RememberedCell, trace::Visitor};
+ 
+ #[derive(Clone, Copy, Debug)]
+ pub(crate) struct CellSlice {
+diff --git a/crates/jrsonnet-gc/src/backend/mod.rs b/crates/jrsonnet-gc/src/backend/mod.rs
+index 3266c260..771a0437 100644
+--- a/crates/jrsonnet-gc/src/backend/mod.rs
++++ b/crates/jrsonnet-gc/src/backend/mod.rs
+@@ -1,9 +1,9 @@
+-use std::alloc::Layout;
++use std::{alloc::Layout, ptr::NonNull};
+ 
+ use crate::{
+-	barrier::RememberedCell,
+ 	gcbox::{RawGc, VTable},
+ 	heap::{Config, HeapError, HeapInner, Stats},
++	trace::Visitor,
+ };
+ 
+ #[cfg(not(feature = "mmtk"))]
+@@ -30,6 +30,23 @@ pub const BACKEND: &str = if cfg!(feature = "mmtk") {
+ 	"marksweep"
+ };
+ 
++/// Traces a mutable gc container, whose address was erased to `NonNull<()>`.
++pub(crate) type CellTrace = unsafe fn(NonNull<()>, &mut Visitor<'_>);
++
++/// Entry of the remembered set: a mutable gc container, which was written
++/// since the last collection, see [`BackendOps::remember`].
++#[derive(Clone, Copy, Debug)]
++pub(crate) struct RememberedCell {
++	pub(crate) cell: NonNull<()>,
++	pub(crate) trace: CellTrace,
++}
++
++impl RememberedCell {
++	pub(crate) unsafe fn trace(self, visitor: &mut Visitor<'_>) {
++		unsafe { (self.trace)(self.cell, visitor) }
++	}
++}
++
+ pub(crate) trait BackendOps: Sized {
+ 	const GENERATIONAL: bool = false;
+ 	fn epoch() -> u32 {
+diff --git a/crates/jrsonnet-gc/src/barrier.rs b/crates/jrsonnet-gc/src/barrier.rs
+index 8bb47d0a..14dbf6ee 100644
+--- a/crates/jrsonnet-gc/src/barrier.rs
++++ b/crates/jrsonnet-gc/src/barrier.rs
+@@ -1,25 +1,11 @@
+ use std::{cell::Cell, ptr::NonNull};
+ 
+ use crate::{
+-	backend::{Backend, BackendOps},
++	backend::{Backend, BackendOps, CellTrace, RememberedCell},
+ 	thread,
+ 	trace::{Trace, Visitor},
+ };
+ 
+-pub(crate) type CellTrace = unsafe fn(NonNull<()>, &mut Visitor<'_>);
+-
+-#[derive(Clone, Copy, Debug)]
+-pub(crate) struct RememberedCell {
+-	pub(crate) cell: NonNull<()>,
+-	pub(crate) trace: CellTrace,
+-}
+-
+-impl RememberedCell {
+-	pub(crate) unsafe fn trace(self, visitor: &mut Visitor<'_>) {
+-		unsafe { (self.trace)(self.cell, visitor) }
+-	}
+-}
+-
+ unsafe fn trace_cell<C: Trace>(cell: NonNull<()>, visitor: &mut Visitor<'_>) {
+ 	unsafe { cell.cast::<C>().as_ref() }.trace(visitor);
+ }
+diff --git a/crates/jrsonnet-gc/src/heap.rs b/crates/jrsonnet-gc/src/heap.rs
+index e5e757f0..e36bc95e 100644
+--- a/crates/jrsonnet-gc/src/heap.rs
++++ b/crates/jrsonnet-gc/src/heap.rs
+@@ -12,8 +12,7 @@ use std::{
+ };
+ 
+ use crate::{
+-	backend::{Backend, BackendOps},
+-	barrier::RememberedCell,
++	backend::{Backend, BackendOps, RememberedCell},
+ 	buffer,
+ 	gcbox::{RawGc, VTable},
+ 	global::GlobalSlab,

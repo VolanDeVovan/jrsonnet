@@ -1,0 +1,15 @@
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/b.rs:1:1
+  = note: members: v5::b::pong, v5::ping
+  = note: written in: v5, v5::b
+  = note: src/b.rs:1:1: `v5::b::pong` knows `v5::ping` by 1 item: ping
+  = note: src/lib.rs:2:1: `v5::ping` knows `v5::b::pong` by 1 item: pong
+    ┌─▶ v5::b::pong
+    │     ┃ b.rs:1    pong uses ping
+    │     ▼
+    │   v5::ping
+    │     │ lib.rs:2  ping uses pong
+    └─────┘
+
+deslop-please: 1 error, well done!
+exit=1

@@ -1,0 +1,175 @@
+== function names::probe::p01_typed_param  (in=names::probe, of=None, line=5, test=False)
+   5: type  'S'                                      -> names::defs::S
+   5: field 'm'                                      -> names::defs::S::m
+== function names::probe::p02_inferred_ctor  (in=names::probe, of=None, line=6, test=False)
+   6: name  'S::new'                                 -> names::defs::S::new
+   6: field 'm'                                      -> names::defs::S::m
+== function names::probe::p03_inferred_fn_ret  (in=names::probe, of=None, line=7, test=False)
+   7: name  'defs::mk'                               -> names::defs::mk
+   7: field 'm'                                      -> names::defs::S::m
+== function names::probe::p04_chain  (in=names::probe, of=None, line=8, test=False)
+   8: field 'm'                                      -> names::defs::S::m
+   8: name  'defs::mk'                               -> names::defs::mk
+== function names::probe::p05_closure_param  (in=names::probe, of=None, line=9, test=False)
+   9: name  'defs::with'                             -> names::defs::with
+   9: field 'm'                                      -> -- unresolved --
+== function names::probe::p06_for_var  (in=names::probe, of=None, line=10, test=False)
+   10: name  'defs::mk_vec'                           -> names::defs::mk_vec
+   10: field 'm'                                      -> names::defs::S::m
+== function names::probe::p07_iter_map  (in=names::probe, of=None, line=11, test=False)
+   11: field 'sum'                                    -> -- unresolved --
+   11: field 'map'                                    -> -- unresolved --
+   11: field 'iter'                                   -> -- unresolved --
+   11: name  'defs::mk_vec'                           -> names::defs::mk_vec
+   11: field 'm'                                      -> names::defs::S::m
+== function names::probe::p08_trait_method_concrete  (in=names::probe, of=None, line=12, test=False)
+   12: type  'S'                                      -> names::defs::S
+   12: field 'tm'                                     -> names::defs::<S as T>::tm
+== function names::probe::p09_trait_default_method  (in=names::probe, of=None, line=13, test=False)
+   13: type  'S'                                      -> names::defs::S
+   13: field 'dm'                                     -> -- unresolved --
+== function names::probe::p10_generic_bound  (in=names::probe, of=None, line=14, test=False)
+   14: type  'X'                                      -> -- unresolved --
+   14: type  'X'                                      -> -- unresolved --
+   14: type  'T'                                      -> names::defs::T
+   14: field 'tm'                                     -> -- unresolved --
+== function names::probe::p11_generic_where  (in=names::probe, of=None, line=15, test=False)
+   15: type  'X'                                      -> -- unresolved --
+   15: type  'X'                                      -> -- unresolved --
+   15: type  'X'                                      -> -- unresolved --
+   15: type  'T'                                      -> names::defs::T
+   15: field 'tm'                                     -> -- unresolved --
+   15: name  'X::sm'                                  -> X::sm
+   15: name  'X::C'                                   -> X::C
+== function names::probe::p12_dyn  (in=names::probe, of=None, line=16, test=False)
+   16: type  'dyn'                                    -> -- unresolved --
+   16: type  'D'                                      -> names::defs::D
+   16: field 'dmeth'                                  -> names::defs::dmeth
+== function names::probe::p13_impl_trait  (in=names::probe, of=None, line=17, test=False)
+   17: type  'impl'                                   -> -- unresolved --
+   17: type  'T'                                      -> names::defs::T
+   17: field 'tm'                                     -> names::defs::tm
+== function names::probe::p14_ufcs  (in=names::probe, of=None, line=18, test=False)
+   18: type  'S'                                      -> names::defs::S
+   18: name  'T::tm'                                  -> names::defs::tm
+   18: name  'T::tm'                                  -> names::defs::tm
+   18: name  'S'                                      -> names::defs::S
+   18: name  'T'                                      -> names::defs::T
+   18: name  'T::C'                                   -> names::defs::C
+   18: name  'S'                                      -> names::defs::S
+   18: name  'T'                                      -> names::defs::T
+   18: name  'S::K'                                   -> names::defs::S::K
+== function names::probe::p15_assoc_type  (in=names::probe, of=None, line=19, test=False)
+   19: type  'T::Out'                                 -> names::defs::Out
+   19: type  'S'                                      -> names::defs::S
+   19: type  'T'                                      -> names::defs::T
+== function names::probe::p16_field_chain  (in=names::probe, of=None, line=20, test=False)
+   20: type  'Wrap'                                   -> names::defs::Wrap
+   20: field 'm'                                      -> names::defs::S::m
+   20: field 'inner'                                  -> names::defs::Wrap::inner
+   20: field 'm'                                      -> names::defs::S::m
+   20: field 'get'                                    -> names::defs::Wrap::get
+== function names::probe::p17_alias  (in=names::probe, of=None, line=21, test=False)
+   21: type  'Alias'                                  -> names::defs::Alias
+   21: name  'Alias::new'                             -> -- unresolved --
+   21: field 'm'                                      -> names::defs::S::m
+== function names::probe::p18_match_arm_const  (in=names::probe, of=None, line=22, test=False)
+   22: name  'LIMIT'                                  -> -- unresolved --
+== function names::probe::p19_closure_body_ident  (in=names::probe, of=None, line=23, test=False)
+   23: name  'LIMIT'                                  -> -- unresolved --
+== function names::probe::p20_fn_as_value  (in=names::probe, of=None, line=24, test=False)
+   24: name  'free'                                   -> names::defs::free
+   24: name  'apply'                                  -> names::probe::apply
+   24: name  'free'                                   -> names::defs::free
+== function names::probe::p21_enum_variant  (in=names::probe, of=None, line=25, test=False)
+   25: type  'E'                                      -> names::defs::E
+   25: name  'E::A'                                   -> names::defs::E::A
+   25: name  'E::B'                                   -> names::defs::E::B
+   25: field 'm'                                      -> names::defs::S::m
+   25: name  'E::C'                                   -> names::defs::E::C
+   25: field 'm'                                      -> -- unresolved --
+   25: name  's'                                      -> -- unresolved --
+== function names::probe::p22_struct_lit  (in=names::probe, of=None, line=26, test=False)
+   26: type  'Wrap'                                   -> names::defs::Wrap
+   26: new   'Wrap'                                   -> names::defs::Wrap
+   26: init  'inner'                                  -> names::defs::Wrap::inner
+   26: name  'S::new'                                 -> names::defs::S::new
+== function names::probe::p23_other_same_name  (in=names::probe, of=None, line=27, test=False)
+   27: type  'Other'                                  -> names::defs::Other
+   27: field 'm'                                      -> names::defs::Other::m
+== function names::probe::p24_unknown_recv  (in=names::probe, of=None, line=28, test=False)
+   28: field 'unwrap'                                 -> -- unresolved --
+   28: name  'Some'                                   -> -- unresolved --
+   28: name  'S::new'                                 -> names::defs::S::new
+   28: field 'm'                                      -> -- unresolved --
+== function names::probe::p25_shadow  (in=names::probe, of=None, line=29, test=False)
+   29: name  'defs::Other::new'                       -> names::defs::Other::new
+   29: name  'defs::mk'                               -> names::defs::mk
+   29: field 'm'                                      -> names::defs::S::m
+   29: field 'm'                                      -> names::defs::S::m
+== function names::probe::p26_option_param  (in=names::probe, of=None, line=30, test=False)
+   30: type  'Option'                                 -> -- unresolved --
+   30: type  'S'                                      -> names::defs::S
+   30: field 'unwrap_or'                              -> -- unresolved --
+   30: field 'map'                                    -> -- unresolved --
+   30: field 'm'                                      -> names::defs::S::m
+== function names::probe::p27_generic_named_like_type  (in=names::probe, of=None, line=31, test=False)
+   31: type  'Other'                                  -> names::defs::Other
+   31: type  'Other'                                  -> names::defs::Other
+   31: type  'Default'                                -> -- unresolved --
+   31: name  'Other::default'                         -> names::defs::<Other as Default>::default
+== function names::probe::p29_macro_args  (in=names::probe, of=None, line=39, test=False)
+   39: type  'S'                                      -> names::defs::S
+   39: field 'm'                                      -> names::defs::S::m
+   39: name  'defs::free'                             -> names::defs::free
+== function names::probe::p30_turbofish  (in=names::probe, of=None, line=40, test=False)
+   40: field 'm'                                      -> -- unresolved --
+   40: name  'defs::generic'                          -> names::defs::generic
+   40: name  'S'                                      -> names::defs::S
+== function names::probe::p31_holder_peel  (in=names::probe, of=None, line=41, test=False)
+   41: name  'defs::map_of'                           -> names::defs::map_of
+   41: field 'len'                                    -> names::defs::Other::len
+== function names::probe::p32_tuple  (in=names::probe, of=None, line=42, test=False)
+   42: name  'defs::pair'                             -> names::defs::pair
+   42: field 'm'                                      -> names::defs::S::m
+== function names::probe::p33_if_let  (in=names::probe, of=None, line=43, test=False)
+   43: name  'defs::maybe'                            -> names::defs::maybe
+   43: name  'Some'                                   -> -- unresolved --
+   43: field 'm'                                      -> names::defs::S::m
+== function names::probe::p34_method_ret_chain  (in=names::probe, of=None, line=44, test=False)
+   44: type  'Wrap'                                   -> names::defs::Wrap
+   44: field 'm'                                      -> names::defs::Other::m
+   44: field 'other'                                  -> names::defs::Wrap::other
+== function names::probe::p35_assoc_const_generic  (in=names::probe, of=None, line=45, test=False)
+   45: type  'X'                                      -> -- unresolved --
+   45: type  'T'                                      -> names::defs::T
+   45: name  'T::C'                                   -> names::defs::C
+   45: name  'X'                                      -> -- unresolved --
+   45: name  'T'                                      -> names::defs::T
+== function names::probe::p36_static  (in=names::probe, of=None, line=46, test=False)
+   46: name  'defs::COUNTER'                          -> names::defs::COUNTER
+== function names::probe::p37_opaque_ret  (in=names::probe, of=None, line=47, test=False)
+   47: name  'defs::opaque'                           -> names::defs::opaque
+   47: field 'tm'                                     -> names::defs::tm
+== function names::probe::p38_return_ident  (in=names::probe, of=None, line=48, test=False)
+   48: name  'free'                                   -> names::defs::free
+== function names::probe::p39_custom_deref_wrapper  (in=names::probe, of=None, line=49, test=False)
+   49: type  'defs::MyBox'                            -> names::defs::MyBox
+   49: type  'S'                                      -> names::defs::S
+   49: field 'm'                                      -> -- unresolved --
+== function names::probe::p40_let_else  (in=names::probe, of=None, line=50, test=False)
+   50: name  'defs::maybe'                            -> names::defs::maybe
+   50: name  'Some'                                   -> -- unresolved --
+   50: field 'm'                                      -> names::defs::S::m
+== function names::probe::p41_method_on_field_of_self_generic  (in=names::probe, of=None, line=51, test=False)
+   51: type  'defs::MyBox'                            -> names::defs::MyBox
+   51: type  'X'                                      -> -- unresolved --
+   51: type  'X'                                      -> -- unresolved --
+   51: type  'T'                                      -> names::defs::T
+   51: field 'tm'                                     -> -- unresolved --
+   51: field '0'                                      -> names::defs::MyBox::0
+== function names::probe::Local::p28_self  (in=names::probe, of=names::probe::Local, line=37, test=False)
+   37: type  'Self'                                   -> -- unresolved --
+   37: name  'Self::K2'                               -> names::probe::Local::K2
+   37: field 'b'                                      -> names::probe::Local::b
+   37: name  'Self::c'                                -> names::probe::Local::c

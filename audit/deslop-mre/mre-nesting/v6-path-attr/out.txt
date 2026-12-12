@@ -1,0 +1,27 @@
+error[module-cycle]: 2 modules in `v6` use each other in a circle
+  --> src/a.rs:1:1
+  = note: members: a, b
+  = note: src/a.rs:1:1: `a` uses `b` by 1 item: pong
+  = note: src/weird/bee.rs:1:1: `b` uses `a` by 1 item: ping
+    ┌─▶ a
+    │     ┃ a.rs:1          ping uses pong
+    │     ▼
+    │   b
+    │     │ weird/bee.rs:1  pong uses ping
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/a.rs:1:1
+  = note: members: v6::a::ping, v6::b::pong
+  = note: written in: v6::a, v6::b
+  = note: src/a.rs:1:1: `v6::a::ping` knows `v6::b::pong` by 1 item: pong
+  = note: src/weird/bee.rs:1:1: `v6::b::pong` knows `v6::a::ping` by 1 item: ping
+    ┌─▶ v6::a::ping
+    │     ┃ a.rs:1          ping uses pong
+    │     ▼
+    │   v6::b::pong
+    │     │ weird/bee.rs:1  pong uses ping
+    └─────┘
+
+deslop-please: 2 errors, well done!
+exit=1

@@ -1,0 +1,378 @@
+{
+ "schema_version": 2,
+ "metadata": {
+  "hyperfine_version": "2.0.0",
+  "start_time": "2026-12-12T18:03:06Z",
+  "platform": {
+   "os": "Linux",
+   "architecture": "x86_64"
+  }
+ },
+ "primary_metric": "time_wall_clock",
+ "results": [
+  {
+   "command": "jrsonnet-base bench.09.jsonnet",
+   "name": "base",
+   "summary": {
+    "branch_misses": {
+     "count": 4044,
+     "mean": 7353.846191889219,
+     "stddev": 999.455610456095,
+     "median": 7085.0,
+     "min": 5554.0,
+     "max": 11240.0
+    },
+    "cache_misses": {
+     "count": 4044,
+     "mean": 15430.693867457963,
+     "stddev": 207.41893988562845,
+     "median": 15403.0,
+     "min": 14345.0,
+     "max": 17460.0
+    },
+    "cache_references": {
+     "count": 4044,
+     "mean": 56407.73095944609,
+     "stddev": 646.286903498291,
+     "median": 56298.0,
+     "min": 54322.0,
+     "max": 62436.0
+    },
+    "cpu_cycles": {
+     "count": 4044,
+     "mean": 648595.9794757665,
+     "stddev": 24808.26425037278,
+     "median": 642164.0,
+     "min": 597768.0,
+     "max": 896515.0
+    },
+    "instructions": {
+     "count": 4044,
+     "mean": 1041187.4965380811,
+     "stddev": 3.2009517944027785,
+     "median": 1041188.0,
+     "min": 1041177.0,
+     "max": 1041213.0
+    },
+    "memory_peak_resident": {
+     "unit": "byte",
+     "count": 4044,
+     "mean": 5007772.233432245,
+     "stddev": 20877.0424461876,
+     "median": 5009408.0,
+     "min": 4558848.0,
+     "max": 5009408.0
+    },
+    "time_cpu": {
+     "unit": "second",
+     "count": 4044,
+     "mean": 0.0006390133531157284,
+     "stddev": 3.260210384470015e-05,
+     "median": 0.000633,
+     "min": 0.000601,
+     "max": 0.0011099999999999999
+    },
+    "time_system": {
+     "unit": "second",
+     "count": 4044,
+     "mean": 0.00031105217606330394,
+     "stddev": 0.0003216111201239697,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.0011099999999999999
+    },
+    "time_user": {
+     "unit": "second",
+     "count": 4044,
+     "mean": 0.0003279611770524236,
+     "stddev": 0.00031891334903253523,
+     "median": 0.0006165,
+     "min": 0.0,
+     "max": 0.000968
+    },
+    "time_wall_clock": {
+     "unit": "second",
+     "count": 4044,
+     "mean": 0.0007185342124134529,
+     "stddev": 3.750503556131152e-05,
+     "median": 0.0007104885000000001,
+     "min": 0.000674126,
+     "max": 0.0011965090000000001
+    }
+   }
+  },
+  {
+   "command": "jrsonnet-base2 bench.09.jsonnet",
+   "name": "base2",
+   "summary": {
+    "branch_misses": {
+     "count": 4273,
+     "mean": 7442.6288322022,
+     "stddev": 1041.9480637886566,
+     "median": 7143.0,
+     "min": 5941.0,
+     "max": 11234.0
+    },
+    "cache_misses": {
+     "count": 4273,
+     "mean": 15444.131757547391,
+     "stddev": 207.61041623649956,
+     "median": 15410.0,
+     "min": 14113.0,
+     "max": 17849.0
+    },
+    "cache_references": {
+     "count": 4273,
+     "mean": 56496.906388953896,
+     "stddev": 635.5770087292201,
+     "median": 56401.0,
+     "min": 55022.0,
+     "max": 59589.0
+    },
+    "cpu_cycles": {
+     "count": 4273,
+     "mean": 649664.9251111632,
+     "stddev": 25050.84397836857,
+     "median": 643276.0,
+     "min": 609632.0,
+     "max": 976518.0
+    },
+    "instructions": {
+     "count": 4273,
+     "mean": 1041199.8701146735,
+     "stddev": 3.4060048882296283,
+     "median": 1041200.0,
+     "min": 1041189.0,
+     "max": 1041231.0
+    },
+    "memory_peak_resident": {
+     "unit": "byte",
+     "count": 4273,
+     "mean": 8130560.0,
+     "stddev": 0.0,
+     "median": 8130560.0,
+     "min": 8130560.0,
+     "max": 8130560.0
+    },
+    "time_cpu": {
+     "unit": "second",
+     "count": 4273,
+     "mean": 0.0006414308448396919,
+     "stddev": 4.3543710589403663e-05,
+     "median": 0.000632,
+     "min": 0.000598,
+     "max": 0.001142
+    },
+    "time_system": {
+     "unit": "second",
+     "count": 4273,
+     "mean": 0.000314304703955067,
+     "stddev": 0.00032451974718003367,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.001142
+    },
+    "time_user": {
+     "unit": "second",
+     "count": 4273,
+     "mean": 0.0003271261408846243,
+     "stddev": 0.00031979007737654443,
+     "median": 0.0006169999999999999,
+     "min": 0.0,
+     "max": 0.001091
+    },
+    "time_wall_clock": {
+     "unit": "second",
+     "count": 4273,
+     "mean": 0.0007199524886496598,
+     "stddev": 4.7270106396212044e-05,
+     "median": 0.000709953,
+     "min": 0.0006735350000000001,
+     "max": 0.001223349
+    }
+   }
+  },
+  {
+   "command": "jrsonnet-gc bench.09.jsonnet",
+   "name": "gc",
+   "summary": {
+    "branch_misses": {
+     "count": 4248,
+     "mean": 7495.074387947269,
+     "stddev": 1076.9933327020085,
+     "median": 7194.5,
+     "min": 5772.0,
+     "max": 11251.0
+    },
+    "cache_misses": {
+     "count": 4248,
+     "mean": 15341.633239171375,
+     "stddev": 210.33140040288544,
+     "median": 15311.0,
+     "min": 13594.0,
+     "max": 17560.0
+    },
+    "cache_references": {
+     "count": 4248,
+     "mean": 56404.92302259887,
+     "stddev": 659.3984632765029,
+     "median": 56299.0,
+     "min": 54481.0,
+     "max": 59486.0
+    },
+    "cpu_cycles": {
+     "count": 4248,
+     "mean": 650017.7029190207,
+     "stddev": 25544.401338422944,
+     "median": 643673.5,
+     "min": 605104.0,
+     "max": 797700.0
+    },
+    "instructions": {
+     "count": 4248,
+     "mean": 1041107.6756120528,
+     "stddev": 4.2387816012192445,
+     "median": 1041109.0,
+     "min": 1041092.0,
+     "max": 1041133.0
+    },
+    "memory_peak_resident": {
+     "unit": "byte",
+     "count": 4248,
+     "mean": 16756736.0,
+     "stddev": 0.0,
+     "median": 16756736.0,
+     "min": 16756736.0,
+     "max": 16756736.0
+    },
+    "time_cpu": {
+     "unit": "second",
+     "count": 4248,
+     "mean": 0.0006400473163841827,
+     "stddev": 4.47857613472256e-05,
+     "median": 0.0006299999999999999,
+     "min": 0.000597,
+     "max": 0.001153
+    },
+    "time_system": {
+     "unit": "second",
+     "count": 4248,
+     "mean": 0.0003105802730696799,
+     "stddev": 0.00032374947969204896,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.001153
+    },
+    "time_user": {
+     "unit": "second",
+     "count": 4248,
+     "mean": 0.00032946704331450054,
+     "stddev": 0.00031920550557335275,
+     "median": 0.000614,
+     "min": 0.0,
+     "max": 0.001095
+    },
+    "time_wall_clock": {
+     "unit": "second",
+     "count": 4248,
+     "mean": 0.0007166214213747657,
+     "stddev": 4.868954989568555e-05,
+     "median": 0.0007050435,
+     "min": 0.000671591,
+     "max": 0.0012294110000000001
+    }
+   }
+  },
+  {
+   "command": "jrsonnet-evallir bench.09.jsonnet",
+   "name": "evallir",
+   "summary": {
+    "branch_misses": {
+     "count": 4036,
+     "mean": 7488.810951437066,
+     "stddev": 1121.513150349972,
+     "median": 7151.0,
+     "min": 5831.0,
+     "max": 11245.0
+    },
+    "cache_misses": {
+     "count": 4036,
+     "mean": 15431.826065411298,
+     "stddev": 219.6653012752959,
+     "median": 15401.0,
+     "min": 13116.0,
+     "max": 17379.0
+    },
+    "cache_references": {
+     "count": 4036,
+     "mean": 56508.335728444006,
+     "stddev": 666.3097560263926,
+     "median": 56400.5,
+     "min": 52520.0,
+     "max": 59695.0
+    },
+    "cpu_cycles": {
+     "count": 4036,
+     "mean": 651364.8686818632,
+     "stddev": 27535.921388854727,
+     "median": 644087.0,
+     "min": 606825.0,
+     "max": 980832.0
+    },
+    "instructions": {
+     "count": 4036,
+     "mean": 1041199.7616451932,
+     "stddev": 3.8773866272567723,
+     "median": 1041199.0,
+     "min": 1041191.0,
+     "max": 1041239.0
+    },
+    "memory_peak_resident": {
+     "unit": "byte",
+     "count": 4036,
+     "mean": 26038272.0,
+     "stddev": 0.0,
+     "median": 26038272.0,
+     "min": 26038272.0,
+     "max": 26038272.0
+    },
+    "time_cpu": {
+     "unit": "second",
+     "count": 4036,
+     "mean": 0.0006437239841427173,
+     "stddev": 5.256996404588483e-05,
+     "median": 0.0006309999999999999,
+     "min": 0.000596,
+     "max": 0.001162
+    },
+    "time_system": {
+     "unit": "second",
+     "count": 4036,
+     "mean": 0.00032549083250743284,
+     "stddev": 0.0003273280899625308,
+     "median": 0.0006115,
+     "min": 0.0,
+     "max": 0.001144
+    },
+    "time_user": {
+     "unit": "second",
+     "count": 4036,
+     "mean": 0.00031823315163528193,
+     "stddev": 0.0003206792966535089,
+     "median": 0.0,
+     "min": 0.0,
+     "max": 0.001162
+    },
+    "time_wall_clock": {
+     "unit": "second",
+     "count": 4036,
+     "mean": 0.0007204787574331032,
+     "stddev": 5.755194827643343e-05,
+     "median": 0.000706391,
+     "min": 0.000671592,
+     "max": 0.001257433
+    }
+   }
+  }
+ ]
+}

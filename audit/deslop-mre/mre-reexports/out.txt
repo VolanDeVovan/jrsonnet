@@ -1,0 +1,66 @@
+error[module-cycle]: 2 modules in `reexp` use each other in a circle
+  --> src/r01_def.rs:2:1
+  = note: members: r01_def, r01_user
+  = note: src/r01_def.rs:2:1: `r01_def` uses `r01_user` by 1 item: Anchor
+  = note: src/r01_user.rs:2:1: `r01_user` uses `r01_def` by 1 item: Thing
+    ┌─▶ r01_def
+    │     ┃ r01_def.rs:2   back uses Anchor
+    │     ▼
+    │   r01_user
+    │     │ r01_user.rs:2  f uses Thing
+    └─────┘
+
+error[module-cycle]: 2 modules in `reexp` use each other in a circle
+  --> src/r03_a.rs:3:1
+  = note: members: r03_a, r03_b
+  = note: src/r03_a.rs:3:1: `r03_a` uses `r03_b` by 1 item: value
+  = note: src/r03_b.rs:2:1: `r03_b` uses `r03_a` by 1 item: Anchor
+    ┌─▶ r03_a
+    │     ┃ r03_a.rs:3  f uses value
+    │     ▼
+    │   r03_b
+    │     │ r03_b.rs:2  back uses Anchor
+    └─────┘
+
+error[module-cycle]: 3 modules in `reexp` use each other in a circle
+  --> src/r05_a.rs:2:1
+  = note: members: r05_a, r05_b, r05_h
+  = note: src/r05_a.rs:2:1: `r05_a` uses `r05_h` by 1 item: Alias
+  = note: src/r05_b.rs:2:1: `r05_b` uses `r05_a` by 1 item: Anchor
+  = note: src/r05_h.rs:1:1: `r05_h` uses `r05_b` by 1 item: B
+    ┌─▶ r05_a
+    │     ┃ r05_a.rs:2  f uses Alias
+    │     ▼
+    │   r05_h
+    │     │ r05_h.rs:1  Alias uses B
+    │     ▼
+    │   r05_b
+    │     │ r05_b.rs:2  back uses Anchor
+    └─────┘
+
+error[module-cycle]: 2 modules in `reexp` use each other in a circle
+  --> src/r07_def.rs:2:1
+  = note: members: r07_def, r07_user
+  = note: src/r07_def.rs:2:1: `r07_def` uses `r07_user` by 1 item: Anchor
+  = note: src/r07_user.rs:2:1: `r07_user` uses `r07_def` by 1 item: Thing
+    ┌─▶ r07_def
+    │     ┃ r07_def.rs:2   back uses Anchor
+    │     ▼
+    │   r07_user
+    │     │ r07_user.rs:2  f uses Thing
+    └─────┘
+
+error[module-cycle]: 2 modules in `reexp` use each other in a circle
+  --> src/r09_def.rs:2:1
+  = note: members: r09_def, r09_user
+  = note: src/r09_def.rs:2:1: `r09_def` uses `r09_user` by 1 item: Anchor
+  = note: src/r09_user.rs:2:1: `r09_user` uses `r09_def` by 1 item: Thing
+    ┌─▶ r09_def
+    │     ┃ r09_def.rs:2   back uses Anchor
+    │     ▼
+    │   r09_user
+    │     │ r09_user.rs:2  f uses Thing
+    └─────┘
+
+deslop-please: 5 errors, well done!
+exit=1

@@ -1,0 +1,2061 @@
+diff --git a/crates/jrsonnet-rowan-parser/jsonnet.ungram b/crates/jrsonnet-rowan-parser/jsonnet.ungram
+index a35010a4..cb2fea5b 100644
+--- a/crates/jrsonnet-rowan-parser/jsonnet.ungram
++++ b/crates/jrsonnet-rowan-parser/jsonnet.ungram
+@@ -1,5 +1,5 @@
+ // This file describes structure of jsonnet source code
+-// It is also used to generate files in src/generated
++// It is also used to generate files in src/generated and src/syntax_kinds.rs
+ 
+ // Token names ending with `!` are considered meta, and handled specifically
+ 
+diff --git a/crates/jrsonnet-rowan-parser/src/event.rs b/crates/jrsonnet-rowan-parser/src/event.rs
+index f9e20d40..4295dbd1 100644
+--- a/crates/jrsonnet-rowan-parser/src/event.rs
++++ b/crates/jrsonnet-rowan-parser/src/event.rs
+@@ -1,14 +1,19 @@
+ use std::{mem, num::NonZeroUsize};
+ 
+-use rowan::{GreenNodeBuilder, Language, TextRange, TextSize};
++use rowan::{GreenNode, GreenNodeBuilder, Language, TextRange, TextSize};
+ 
+ use crate::{
+-	AstToken, JsonnetLanguage, SyntaxKind,
++	AstToken, JsonnetLanguage, SyntaxKind, SyntaxNode,
+ 	lex::Lexeme,
+ 	nodes::Trivia,
+-	parser::{LocatedSyntaxError, Parse, SyntaxError},
++	syntax_error::{LocatedSyntaxError, SyntaxError},
+ };
+ 
++pub struct Parse {
++	pub green_node: GreenNode,
++	pub errors: Vec<LocatedSyntaxError>,
++}
++
+ #[derive(Clone, Debug)]
+ pub enum Event {
+ 	/// Used for unfinished markers
+@@ -203,3 +208,9 @@ impl<'i> Sink<'i> {
+ 		}
+ 	}
+ }
++
++impl Parse {
++	pub fn syntax(&self) -> SyntaxNode {
++		SyntaxNode::new_root(self.green_node.clone())
++	}
++}
+diff --git a/crates/jrsonnet-rowan-parser/src/generated/mod.rs b/crates/jrsonnet-rowan-parser/src/generated/mod.rs
+index 3e46ca18..69e3fea5 100644
+--- a/crates/jrsonnet-rowan-parser/src/generated/mod.rs
++++ b/crates/jrsonnet-rowan-parser/src/generated/mod.rs
+@@ -1,2 +1 @@
+ pub mod nodes;
+-pub mod syntax_kinds;
+diff --git a/crates/jrsonnet-rowan-parser/src/grammar.rs b/crates/jrsonnet-rowan-parser/src/grammar.rs
+new file mode 100644
+index 00000000..b965304a
+--- /dev/null
++++ b/crates/jrsonnet-rowan-parser/src/grammar.rs
+@@ -0,0 +1,701 @@
++use std::cell::Cell;
++
++use crate::{
++	AstToken, SyntaxKind,
++	SyntaxKind::*,
++	T, TS,
++	event::Event,
++	nodes::{BinaryOperatorKind, Literal, Number, Text, UnaryOperatorKind},
++	parser::{CompletedMarker, Parser},
++	syntax_error::ExpectedSyntax,
++	token_set::SyntaxKindSet,
++};
++
++/// Parses the whole token stream as a jsonnet source file.
++pub(crate) fn parse(kinds: Vec<SyntaxKind>) -> Vec<Event> {
++	let mut p = Parser::new(kinds);
++	source_file(&mut p);
++	p.finish()
++}
++
++fn source_file(p: &mut Parser) {
++	let m = p.start();
++	expr(p);
++	if !p.at(EOF) {
++		let m = p.start();
++		while !p.at(EOF) {
++			p.bump();
++		}
++		m.complete_error(p, "unexpected tokens after end");
++	}
++	m.complete(p, SOURCE_FILE);
++}
++
++fn expr(p: &mut Parser) -> CompletedMarker {
++	let m = p.start();
++	while p.at(T![local]) || p.at(T![assert]) {
++		let m = p.start();
++
++		if p.at(T![local]) {
++			p.bump();
++			loop {
++				if p.at(T![;]) {
++					p.bump();
++					break;
++				}
++				bind(p);
++
++				if p.at(T![,]) {
++					p.bump();
++					continue;
++				}
++				p.expect(T![;]);
++				break;
++			}
++			m.complete(p, STMT_LOCAL);
++		} else {
++			assertion(p);
++			p.expect(T![;]);
++			m.complete(p, STMT_ASSERT);
++		}
++	}
++	match expr_binding_power(p, 0) {
++		Ok(m) | Err(m) => m,
++	};
++	m.complete(p, EXPR)
++}
++
++fn expr_binding_power(
++	p: &mut Parser,
++	minimum_binding_power: u8,
++) -> Result<CompletedMarker, CompletedMarker> {
++	let mut lhs = lhs(p)?;
++
++	while let Some(op) = BinaryOperatorKind::cast(p.current())
++		.or_else(|| p.at(T!['{']).then_some(BinaryOperatorKind::MetaObjectApply))
++	{
++		let (left_binding_power, right_binding_power) = op.binding_power();
++		if left_binding_power < minimum_binding_power {
++			break;
++		}
++
++		let m = lhs.wrap(p, EXPR, false);
++
++		// Object apply is not a real operator, we dont have something to bump
++		if op != BinaryOperatorKind::MetaObjectApply {
++			p.bump();
++		}
++
++		let m = m.precede(p);
++		let parsed_rhs = if p.at(T![local]) || p.at(T![assert]) {
++			expr(p);
++			true
++		} else {
++			expr_binding_power(p, right_binding_power)
++				.map(|v| v.precede(p).complete(p, EXPR))
++				.is_ok()
++		};
++		lhs = m.complete(
++			p,
++			if op == BinaryOperatorKind::MetaObjectApply {
++				EXPR_OBJ_EXTEND
++			} else {
++				EXPR_BINARY
++			},
++		);
++
++		if !parsed_rhs {
++			break;
++		}
++	}
++	Ok(lhs)
++}
++
++const COMPSPEC: SyntaxKindSet = TS![for if];
++fn compspec(p: &mut Parser) -> CompletedMarker {
++	assert!(p.at_ts(COMPSPEC));
++	if p.at(T![for]) {
++		if p.nth_at(1, T!['[']) && p.nth_at(2, IDENT) && p.nth_at(3, T![']']) && p.nth_at(4, T![:])
++		{
++			let m = p.start();
++			p.bump_assert(T![for]);
++			p.bump_assert(T!['[']);
++			name(p);
++			p.expect(T![']']);
++			visibility(p);
++			destruct(p);
++			p.expect(T![in]);
++			expr(p);
++			return m.complete(p, FOR_OBJ_SPEC);
++		}
++		let m = p.start();
++		p.bump();
++		destruct(p);
++		p.expect(T![in]);
++		expr(p);
++		m.complete(p, FOR_SPEC)
++	} else if p.at(T![if]) {
++		let m = p.start();
++		p.bump();
++		expr(p);
++		m.complete(p, IF_SPEC)
++	} else {
++		unreachable!()
++	}
++}
++
++fn comma(p: &mut Parser) -> bool {
++	comma_with_alternatives(p, TS![])
++}
++fn comma_with_alternatives(p: &mut Parser, set: SyntaxKindSet) -> bool {
++	if p.at(T![,]) {
++		p.bump();
++		true
++	} else if p.at_ts(set) {
++		let _ex = p.expected_syntax_name("comma");
++		p.expect_with_recovery_set(T![,], TS![]);
++		true
++	} else {
++		false
++	}
++}
++
++fn field_name(p: &mut Parser) {
++	let _e = p.expected_syntax_name("field name");
++	let m = p.start();
++	if p.at(T!['[']) {
++		p.bump();
++		expr(p);
++		p.expect(T![']']);
++		m.complete(p, FIELD_NAME_DYNAMIC);
++	} else if p.at(IDENT) {
++		name(p);
++		m.complete(p, FIELD_NAME_FIXED);
++	} else if Text::can_cast(p.current()) {
++		text(p);
++		m.complete(p, FIELD_NAME_FIXED);
++	} else {
++		m.forget(p);
++		// Recover with ::, :::
++		p.error_with_recovery_set(TS![; : '(']);
++	}
++}
++fn visibility(p: &mut Parser) {
++	let m = p.start();
++	if !p.at_ts(TS![:]) {
++		p.error_with_recovery_set(TS![=]);
++	}
++	p.bump();
++	'colons: {
++		if !p.at_ts(TS![:]) {
++			break 'colons;
++		}
++		p.bump();
++		if !p.at_ts(TS![:]) {
++			break 'colons;
++		}
++		p.bump();
++	}
++	m.complete(p, VISIBILITY);
++}
++fn assertion(p: &mut Parser) {
++	let m = p.start();
++	p.bump_assert(T![assert]);
++	expr(p);
++	if p.at(T![:]) {
++		p.bump();
++		expr(p);
++	}
++	m.complete(p, ASSERTION);
++}
++fn object(p: &mut Parser) -> CompletedMarker {
++	let m_t = p.start();
++	let m = p.start();
++	p.bump_assert(T!['{']);
++
++	let mut elems = 0;
++	let mut compspecs = Vec::new();
++	let mut asserts = Vec::new();
++	loop {
++		if p.at(T!['}']) {
++			p.bump();
++			break;
++		}
++		if p.at_ts(TS![for]) {
++			if elems == 0 {
++				let m = p.start();
++				m.complete_missing(p, ExpectedSyntax::Named("field definition"));
++			}
++			while p.at_ts(COMPSPEC) {
++				compspecs.push(compspec(p));
++			}
++			if comma_with_alternatives(p, TS![;]) {
++				continue;
++			}
++			p.expect(R_BRACE);
++			break;
++		}
++		let m = p.start();
++		if p.at(T![local]) {
++			obj_local(p);
++			m.complete(p, MEMBER_BIND_STMT);
++		} else if p.at(T![assert]) {
++			assertion(p);
++			asserts.push(m.complete(p, MEMBER_ASSERT_STMT));
++		} else {
++			field_name(p);
++			if p.at(T![+]) {
++				p.bump();
++			}
++			let params = if p.at(T!['(']) {
++				params_desc(p);
++				visibility(p);
++				expr(p);
++				true
++			} else {
++				visibility(p);
++				if p.at(T![function]) {
++					p.bump_assert(T![function]);
++					params_desc(p);
++					expr(p);
++					true
++				} else {
++					expr(p);
++					false
++				}
++			};
++			elems += 1;
++
++			if params {
++				m.complete(p, MEMBER_FIELD_METHOD)
++			} else {
++				m.complete(p, MEMBER_FIELD_NORMAL)
++			};
++		}
++		while p.at_ts(COMPSPEC) {
++			compspecs.push(compspec(p));
++		}
++		if comma_with_alternatives(p, TS![;]) {
++			continue;
++		}
++		p.expect(R_BRACE);
++		break;
++	}
++
++	if elems > 1 && !compspecs.is_empty() {
++		for errored in compspecs {
++			errored.wrap_error(
++				p,
++				"compspec may only be used if there is only one object element",
++				true,
++			);
++		}
++		m.complete(p, OBJ_BODY_MEMBER_LIST);
++	} else if !compspecs.is_empty() {
++		for errored in asserts {
++			errored.wrap_error(p, "asserts can't be used in object comprehensions", true);
++		}
++		m.complete(p, OBJ_BODY_COMP);
++	} else {
++		m.complete(p, OBJ_BODY_MEMBER_LIST);
++	}
++	m_t.complete(p, EXPR_OBJECT)
++}
++fn param(p: &mut Parser) {
++	let m = p.start();
++	destruct(p);
++	if p.at(T![=]) {
++		p.bump();
++		expr(p);
++	}
++	m.complete(p, PARAM);
++}
++fn params_desc(p: &mut Parser) -> CompletedMarker {
++	let m = p.start();
++	p.bump_assert(T!['(']);
++
++	loop {
++		if p.at(T![')']) {
++			p.bump();
++			break;
++		}
++		param(p);
++		if comma(p) {
++			continue;
++		}
++		p.expect(T![')']);
++		break;
++	}
++
++	m.complete(p, PARAMS_DESC)
++}
++fn args_desc(p: &mut Parser) {
++	let m = p.start();
++	p.bump_assert(T!['(']);
++
++	let started_named = Cell::new(false);
++	let mut unnamed_after_named = Vec::new();
++
++	loop {
++		if p.at(T![')']) {
++			break;
++		}
++
++		let m = p.start();
++		if p.at(IDENT) && p.nth_at(1, T![=]) {
++			name(p);
++			p.bump();
++			expr(p);
++			m.complete(p, ARG);
++			started_named.set(true);
++		} else {
++			expr(p);
++			let arg = m.complete(p, ARG);
++			if started_named.get() {
++				unnamed_after_named.push(arg);
++			}
++		}
++		if comma(p) {
++			continue;
++		}
++		break;
++	}
++	p.expect(T![')']);
++	if p.at(T![tailstrict]) {
++		p.bump();
++	}
++
++	for errored in unnamed_after_named {
++		errored.wrap_error(p, "can't use positional arguments after named", true);
++	}
++
++	m.complete(p, ARGS_DESC);
++}
++
++fn array(p: &mut Parser) -> CompletedMarker {
++	// Start the list node
++	let m = p.start();
++	p.bump_assert(T!['[']);
++
++	let mut compspecs = Vec::new();
++	let mut elems = 0;
++
++	loop {
++		if p.at(T![']']) {
++			p.bump();
++			break;
++		}
++		if elems != 0 && p.at_ts(TS![for]) {
++			while p.at_ts(COMPSPEC) {
++				compspecs.push(compspec(p));
++			}
++			if comma(p) {
++				continue;
++			}
++			p.expect(T![']']);
++			break;
++		}
++		expr(p);
++		elems += 1;
++		while p.at_ts(COMPSPEC) {
++			compspecs.push(compspec(p));
++		}
++		if comma(p) {
++			continue;
++		}
++		p.expect(T![']']);
++		break;
++	}
++
++	if elems > 1 && !compspecs.is_empty() {
++		for spec in compspecs {
++			spec.wrap_error(
++				p,
++				"compspec may only be used if there is only one array element",
++				true,
++			);
++		}
++
++		m.complete(p, EXPR_ARRAY)
++	} else if !compspecs.is_empty() {
++		m.complete(p, EXPR_ARRAY_COMP)
++	} else {
++		m.complete(p, EXPR_ARRAY)
++	}
++}
++/// Returns true if it was slice, false if just index
++#[must_use]
++fn slice_desc_or_index(p: &mut Parser) -> bool {
++	let m = p.start();
++	p.bump();
++	// Start
++	if !p.at(T![:]) {
++		expr(p);
++	}
++	if p.at(T![:]) {
++		p.bump();
++		// End
++		if !p.at_ts(TS![']' :]) {
++			expr(p).wrap(p, SLICE_DESC_END, true);
++		}
++		if p.at(T![:]) {
++			p.bump();
++			// Step
++			if !p.at(T![']']) {
++				expr(p).wrap(p, SLICE_DESC_STEP, true);
++			}
++		}
++	} else {
++		// It was not a slice
++		p.expect(T![']']);
++		m.forget(p);
++		return false;
++	}
++	p.expect(T![']']);
++	m.complete(p, SLICE_DESC);
++	true
++}
++
++fn suffix(p: &mut Parser) {
++	loop {
++		let start = p.start();
++		let _marker: CompletedMarker = if p.at(T![?]) {
++			p.bump();
++			p.expect(T![.]);
++			if p.at(IDENT) {
++				name(p);
++				start.complete(p, SUFFIX_INDEX)
++			} else if p.at(T!['[']) {
++				p.bump();
++				expr(p);
++				p.expect(T![']']);
++				start.complete(p, SUFFIX_INDEX_EXPR)
++			} else {
++				start.complete_missing(p, ExpectedSyntax::Named("index"))
++			}
++		} else if p.at(T![.]) {
++			p.bump();
++			name(p);
++			start.complete(p, SUFFIX_INDEX)
++		} else if p.at(T!['[']) {
++			if slice_desc_or_index(p) {
++				start.complete(p, SUFFIX_SLICE)
++			} else {
++				start.complete(p, SUFFIX_INDEX_EXPR)
++			}
++		} else if p.at(T!['(']) {
++			args_desc(p);
++			start.complete(p, SUFFIX_APPLY)
++		} else {
++			start.forget(p);
++			break;
++		};
++	}
++}
++
++fn lhs(p: &mut Parser) -> Result<CompletedMarker, CompletedMarker> {
++	let lhs = lhs_basic(p)?;
++
++	suffix(p);
++
++	Ok(lhs)
++}
++fn name(p: &mut Parser) {
++	let m = p.start();
++	p.expect(IDENT);
++	m.complete(p, NAME);
++}
++fn destruct_rest(p: &mut Parser) {
++	let m = p.start();
++	p.bump_assert(T![...]);
++	if p.at(IDENT) {
++		p.bump();
++	}
++	m.complete(p, DESTRUCT_REST);
++}
++fn destruct_object_field(p: &mut Parser) {
++	let m = p.start();
++	name(p);
++	if p.at(T![:]) {
++		p.bump();
++		destruct(p);
++	}
++	if p.at(T![=]) {
++		p.bump();
++		expr(p);
++	}
++	m.complete(p, DESTRUCT_OBJECT_FIELD);
++}
++fn obj_local(p: &mut Parser) {
++	let m = p.start();
++	p.bump_assert(T![local]);
++	bind(p);
++	m.complete(p, OBJ_LOCAL);
++}
++fn destruct(p: &mut Parser) -> CompletedMarker {
++	let m = p.start();
++	let _ex = p.expected_syntax_name("destruction specifier");
++	if p.at(T![?]) {
++		p.bump();
++		m.complete(p, DESTRUCT_SKIP)
++	} else if p.at(T!['[']) {
++		p.bump();
++		// let mut had_rest = false;
++		loop {
++			if p.at(T![']']) {
++				p.bump();
++				break;
++			} else if p.at(T![...]) {
++				// let m_err = p.start_ranger();
++				destruct_rest(p);
++			// if had_rest {
++			// 	p.custom_error(m_err.finish(p), "only one rest can be present in array");
++			// }
++			// had_rest = true;
++			} else {
++				destruct(p);
++			}
++			if p.at(T![,]) {
++				p.bump();
++				continue;
++			}
++			p.expect(T![']']);
++			break;
++		}
++		m.complete(p, DESTRUCT_ARRAY)
++	} else if p.at(T!['{']) {
++		p.bump();
++		let mut had_rest = false;
++		loop {
++			if p.at(T!['}']) {
++				p.bump();
++				break;
++			} else if p.at(T![...]) {
++				// let m_err = p.start_ranger();
++				destruct_rest(p);
++				// if had_rest {
++				// 	p.custom_error(m_err.finish(p), "only one rest can be present in object");
++				// }
++				had_rest = true;
++			} else {
++				if had_rest {
++					p.error_with_recovery_set(TS![]);
++				}
++				destruct_object_field(p);
++			}
++			if p.at(T![,]) {
++				p.bump();
++				continue;
++			}
++			p.expect(T!['}']);
++			break;
++		}
++		m.complete(p, DESTRUCT_OBJECT)
++	} else if p.at(IDENT) {
++		name(p);
++		m.complete(p, DESTRUCT_FULL)
++	} else {
++		m.forget(p);
++		p.error_with_recovery_set(TS![; , '}', '(', :])
++	}
++}
++fn bind(p: &mut Parser) {
++	let m = p.start();
++	if p.at(IDENT) && p.nth_at(1, T!['(']) {
++		name(p);
++		params_desc(p);
++		p.expect(T![=]);
++		expr(p);
++		m.complete(p, BIND_FUNCTION)
++	} else if p.at(IDENT) && p.nth_at(1, T![=]) && p.nth_at(2, T![function]) {
++		name(p);
++		p.expect(T![=]);
++		p.expect(T![function]);
++		params_desc(p);
++		expr(p);
++		m.complete(p, BIND_FUNCTION)
++	} else {
++		destruct(p);
++		p.expect(T![=]);
++		expr(p);
++		m.complete(p, BIND_DESTRUCT)
++	};
++}
++fn text(p: &mut Parser) {
++	assert!(Text::can_cast(p.current()));
++	p.bump();
++}
++fn number(p: &mut Parser) {
++	assert!(Number::can_cast(p.current()));
++	p.bump();
++}
++fn literal(p: &mut Parser) {
++	assert!(Literal::can_cast(p.current()));
++	p.bump();
++}
++fn lhs_basic(p: &mut Parser) -> Result<CompletedMarker, CompletedMarker> {
++	let _e = p.expected_syntax_name("expression");
++	Ok(if Literal::can_cast(p.current()) {
++		let m = p.start();
++		literal(p);
++		m.complete(p, EXPR_LITERAL)
++	} else if Text::can_cast(p.current()) {
++		let m = p.start();
++		text(p);
++		m.complete(p, EXPR_STRING)
++	} else if Number::can_cast(p.current()) {
++		let m = p.start();
++		number(p);
++		m.complete(p, EXPR_NUMBER)
++	} else if p.at(IDENT) {
++		let m = p.start();
++		name(p);
++		m.complete(p, EXPR_VAR)
++	} else if p.at(T![if]) {
++		let m = p.start();
++		p.bump();
++		expr(p);
++		p.expect(T![then]);
++		expr(p).wrap(p, TRUE_EXPR, true);
++		if p.at(T![else]) {
++			p.bump();
++			expr(p).wrap(p, FALSE_EXPR, true);
++		}
++		m.complete(p, EXPR_IF_THEN_ELSE)
++	} else if p.at(T!['[']) {
++		array(p)
++	} else if p.at(T!['{']) {
++		object(p)
++	} else if p.at(T![function]) {
++		let m = p.start();
++		p.bump();
++		params_desc(p);
++		expr(p);
++		m.complete(p, EXPR_FUNCTION)
++	} else if p.at(T![error]) {
++		let m = p.start();
++		p.bump();
++		expr(p);
++		m.complete(p, EXPR_ERROR)
++	} else if p.at(T![import]) || p.at(T![importstr]) || p.at(T![importbin]) {
++		let m = p.start();
++		p.bump();
++		text(p);
++		m.complete(p, EXPR_IMPORT)
++	} else if let Some(op) = UnaryOperatorKind::cast(p.current()) {
++		let ((), right_binding_power) = op.binding_power();
++
++		let m = p.start();
++		p.bump();
++		let _ = expr_binding_power(p, right_binding_power).map(|v| v.precede(p).complete(p, EXPR));
++		m.complete(p, EXPR_UNARY)
++	} else if p.at(T!['(']) {
++		let m = p.start();
++		p.bump();
++		expr(p);
++		p.expect(T![')']);
++		m.complete(p, EXPR_PARENED)
++	} else {
++		return Err(p.error_with_no_skip());
++	})
++}
+diff --git a/crates/jrsonnet-rowan-parser/src/lib.rs b/crates/jrsonnet-rowan-parser/src/lib.rs
+index b1eac771..f8d2ba71 100644
+--- a/crates/jrsonnet-rowan-parser/src/lib.rs
++++ b/crates/jrsonnet-rowan-parser/src/lib.rs
+@@ -2,24 +2,26 @@
+ 
+ use event::Sink;
+ use generated::nodes::{SourceFile, Trivia};
+-use parser::Parser;
+ pub use rowan;
+ 
+ mod ast;
+ mod event;
+ mod generated;
++mod grammar;
+ mod language;
+ mod lex;
+-mod marker;
+ mod parser;
+ mod precedence;
++mod syntax_error;
++mod syntax_kinds;
+ mod tests;
+ mod token_set;
+ 
+ pub use ast::{AstChildren, AstNode, AstToken};
+-pub use generated::{nodes, syntax_kinds::SyntaxKind};
++pub use generated::nodes;
+ pub use language::*;
+-pub use parser::LocatedSyntaxError;
++pub use syntax_error::LocatedSyntaxError;
++pub use syntax_kinds::SyntaxKind;
+ pub use token_set::SyntaxKindSet;
+ 
+ pub fn parse(input: &str) -> (SourceFile, Vec<LocatedSyntaxError>) {
+@@ -29,8 +31,7 @@ pub fn parse(input: &str) -> (SourceFile, Vec<LocatedSyntaxError>) {
+ 		.map(|l| l.kind)
+ 		.filter(|k| !Trivia::can_cast(*k))
+ 		.collect();
+-	let parser = Parser::new(kinds);
+-	let events = parser.parse();
++	let events = grammar::parse(kinds);
+ 	let sink = Sink::new(events, &lexemes);
+ 
+ 	let parse = sink.finish();
+diff --git a/crates/jrsonnet-rowan-parser/src/marker.rs b/crates/jrsonnet-rowan-parser/src/marker.rs
+deleted file mode 100644
+index 46800eaa..00000000
+--- a/crates/jrsonnet-rowan-parser/src/marker.rs
++++ /dev/null
+@@ -1,193 +0,0 @@
+-use std::num::NonZeroUsize;
+-
+-use drop_bomb::DropBomb;
+-
+-use crate::{
+-	SyntaxKind,
+-	event::Event,
+-	parser::{ExpectedSyntax, Parser, SyntaxError},
+-};
+-
+-// pub struct Ranger {
+-// 	pub pos: usize,
+-// }
+-// impl Ranger {
+-// 	pub fn finish(self, p: &Parser) -> FinishedRanger {
+-// 		FinishedRanger {
+-// 			start_token: self.pos,
+-// 			end_token: self.pos.max(p.offset.saturating_sub(1)),
+-// 		}
+-// 	}
+-// }
+-
+-pub struct FinishedRanger {
+-	pub start_token: usize,
+-	#[allow(dead_code)]
+-	pub end_token: usize,
+-}
+-impl FinishedRanger {
+-	#[allow(dead_code)]
+-	pub fn had_error_since(&self, p: &Parser) -> bool {
+-		p.last_error_token >= self.start_token
+-	}
+-}
+-
+-#[must_use]
+-pub struct Marker {
+-	pub start_event_idx: usize,
+-	bomb: DropBomb,
+-}
+-impl Marker {
+-	pub fn new(pos: usize) -> Self {
+-		Self {
+-			start_event_idx: pos,
+-			bomb: DropBomb::new("marked dropped while not completed"),
+-		}
+-	}
+-	fn complete_raw(
+-		mut self,
+-		p: &mut Parser,
+-		kind: SyntaxKind,
+-		error: Option<SyntaxError>,
+-	) -> CompletedMarker {
+-		self.bomb.defuse();
+-		assert!(
+-			!kind.is_enum(),
+-			"{kind:?} is a enum kind, you should use variant kinds instead"
+-		);
+-		// TODO: is_lexer should return true if enum variant has #[regex]/#[token] over it, or it is defined as lexer error explicitly
+-		// debug_assert!(
+-		// 	!kind.is_lexer(),
+-		// 	"{kind:?} should be only emitted by lexer, not used directly"
+-		// );
+-		let event_at_pos = &mut p.events[self.start_event_idx];
+-		assert!(matches!(event_at_pos, Event::Pending));
+-
+-		*event_at_pos = Event::Start {
+-			kind,
+-			forward_parent: None,
+-		};
+-
+-		let finish_event_idx = p.events.len();
+-		p.events.push(Event::Finish {
+-			wrapper: None,
+-			error: error.map(Box::new),
+-		});
+-		p.entered -= 1;
+-		p.clear_outdated_hints();
+-		CompletedMarker {
+-			start_event_idx: self.start_event_idx,
+-			finish_event_idx,
+-		}
+-	}
+-	pub fn complete(self, p: &mut Parser, kind: SyntaxKind) -> CompletedMarker {
+-		self.complete_raw(p, kind, None)
+-	}
+-	pub fn complete_error(self, p: &mut Parser, msg: impl AsRef<str>) -> CompletedMarker {
+-		self.complete_raw(
+-			p,
+-			SyntaxKind::ERROR_CUSTOM,
+-			Some(SyntaxError::Custom {
+-				error: msg.as_ref().to_owned(),
+-			}),
+-		)
+-	}
+-	pub fn complete_missing(self, p: &mut Parser, expected: ExpectedSyntax) -> CompletedMarker {
+-		self.complete_raw(
+-			p,
+-			SyntaxKind::ERROR_MISSING_TOKEN,
+-			Some(SyntaxError::Missing { expected }),
+-		)
+-	}
+-	pub fn complete_unexpected(
+-		self,
+-		p: &mut Parser,
+-		expected: ExpectedSyntax,
+-		found: SyntaxKind,
+-	) -> CompletedMarker {
+-		self.complete_raw(
+-			p,
+-			SyntaxKind::ERROR_UNEXPECTED_TOKEN,
+-			Some(SyntaxError::Unexpected { expected, found }),
+-		)
+-	}
+-
+-	pub fn forget(mut self, p: &mut Parser) {
+-		self.bomb.defuse();
+-		let event_at_pos = &mut p.events[self.start_event_idx];
+-		assert!(matches!(event_at_pos, Event::Pending));
+-
+-		*event_at_pos = Event::Noop;
+-		p.entered -= 1;
+-		p.clear_outdated_hints();
+-	}
+-}
+-pub struct CompletedMarker {
+-	start_event_idx: usize,
+-	finish_event_idx: usize,
+-}
+-impl CompletedMarker {
+-	pub(super) fn precede(self, p: &mut Parser) -> Marker {
+-		let new_m = p.start();
+-		match &mut p.events[self.start_event_idx] {
+-			Event::Start { forward_parent, .. } => {
+-				*forward_parent = Some(
+-					NonZeroUsize::new(new_m.start_event_idx - self.start_event_idx).expect("!= 0"),
+-				);
+-			}
+-			_ => unreachable!(),
+-		}
+-
+-		new_m
+-	}
+-	/// Create new node around existing marker
+-	/// If `previous_pos` is set - the wrapping node would not include everything that happened between wrapped node end and the current position of the parser
+-	fn wrap_raw(
+-		self,
+-		p: &mut Parser,
+-		kind: SyntaxKind,
+-		error: Option<SyntaxError>,
+-		previous_pos: bool,
+-	) -> Self {
+-		let new_m = p.start();
+-		match &mut p.events[self.start_event_idx] {
+-			Event::Start { forward_parent, .. } => {
+-				*forward_parent = Some(
+-					NonZeroUsize::new(new_m.start_event_idx - self.start_event_idx).expect("!= 0"),
+-				);
+-			}
+-			_ => unreachable!(),
+-		}
+-
+-		let completed = new_m.complete_raw(p, kind, error);
+-
+-		if previous_pos {
+-			match &mut p.events[self.finish_event_idx] {
+-				Event::Finish {
+-					wrapper,
+-					error: _error,
+-				} => {
+-					*wrapper = Some(
+-						NonZeroUsize::new(completed.finish_event_idx - self.finish_event_idx)
+-							.expect("!= 0"),
+-					);
+-				}
+-				_ => unreachable!(),
+-			}
+-		}
+-		completed
+-	}
+-	pub fn wrap(self, p: &mut Parser, kind: SyntaxKind, previous_pos: bool) -> Self {
+-		self.wrap_raw(p, kind, None, previous_pos)
+-	}
+-	pub fn wrap_error(self, p: &mut Parser, msg: impl AsRef<str>, previous_pos: bool) -> Self {
+-		self.wrap_raw(
+-			p,
+-			SyntaxKind::ERROR_CUSTOM,
+-			Some(SyntaxError::Custom {
+-				error: msg.as_ref().to_owned(),
+-			}),
+-			previous_pos,
+-		)
+-	}
+-}
+diff --git a/crates/jrsonnet-rowan-parser/src/parser.rs b/crates/jrsonnet-rowan-parser/src/parser.rs
+index 69832ea1..26fc21ae 100644
+--- a/crates/jrsonnet-rowan-parser/src/parser.rs
++++ b/crates/jrsonnet-rowan-parser/src/parser.rs
+@@ -1,68 +1,29 @@
+-use std::{cell::Cell, fmt, rc::Rc};
++use std::{cell::Cell, num::NonZeroUsize, rc::Rc};
+ 
+-use rowan::{GreenNode, TextRange};
++use drop_bomb::DropBomb;
++use rowan::TextRange;
+ 
+ use crate::{
+-	AstToken, SyntaxKind,
++	SyntaxKind,
+ 	SyntaxKind::*,
+-	SyntaxNode, T, TS,
++	TS,
+ 	event::Event,
+-	marker::{CompletedMarker, Marker},
+-	nodes::{BinaryOperatorKind, Literal, Number, Text, UnaryOperatorKind},
++	syntax_error::{ExpectedSyntax, SyntaxError},
+ 	token_set::SyntaxKindSet,
+ };
+ 
+-pub struct Parse {
+-	pub green_node: GreenNode,
+-	pub errors: Vec<LocatedSyntaxError>,
+-}
+-
+ pub struct Parser {
+ 	// TODO: remove all trivia before feeding to parser?
+ 	kinds: Vec<SyntaxKind>,
+-	pub offset: usize,
+-	pub events: Vec<Event>,
+-	pub entered: u32,
+-	pub hints: Vec<(u32, TextRange, String)>,
+-	pub last_error_token: usize,
++	offset: usize,
++	events: Vec<Event>,
++	entered: u32,
++	hints: Vec<(u32, TextRange, String)>,
++	last_error_token: usize,
+ 	expected_syntax_tracking_state: Rc<Cell<ExpectedSyntax>>,
+ 	steps: Cell<u64>,
+ }
+ 
+-#[derive(Clone, Debug)]
+-pub enum SyntaxError {
+-	Unexpected {
+-		expected: ExpectedSyntax,
+-		found: SyntaxKind,
+-	},
+-	Missing {
+-		expected: ExpectedSyntax,
+-	},
+-	Custom {
+-		error: String,
+-	},
+-	Hint {
+-		error: String,
+-	},
+-}
+-impl fmt::Display for SyntaxError {
+-	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+-		match self {
+-			SyntaxError::Unexpected { expected, found } => {
+-				write!(f, "unexpected {found:?}, expecting {expected}")
+-			}
+-			SyntaxError::Missing { expected } => write!(f, "missing {expected}"),
+-			SyntaxError::Custom { error } | SyntaxError::Hint { error } => write!(f, "{error}"),
+-		}
+-	}
+-}
+-
+-#[derive(Debug)]
+-pub struct LocatedSyntaxError {
+-	pub error: SyntaxError,
+-	pub range: TextRange,
+-}
+-
+ impl Parser {
+ 	pub fn new(kinds: Vec<SyntaxKind>) -> Self {
+ 		Self {
+@@ -76,7 +37,7 @@ impl Parser {
+ 			steps: Cell::new(0),
+ 		}
+ 	}
+-	pub fn clear_outdated_hints(&mut self) {
++	fn clear_outdated_hints(&mut self) {
+ 		let amount = self
+ 			.hints
+ 			.iter()
+@@ -99,18 +60,7 @@ impl Parser {
+ 	// 	let pos = self.offset;
+ 	// 	Ranger { pos }
+ 	// }
+-	pub fn parse(mut self) -> Vec<Event> {
+-		let m = self.start();
+-		expr(&mut self);
+-		if !self.at(EOF) {
+-			let m = self.start();
+-			while !self.at(EOF) {
+-				self.bump();
+-			}
+-			m.complete_error(&mut self, "unexpected tokens after end");
+-		}
+-		m.complete(&mut self, SOURCE_FILE);
+-
++	pub(crate) fn finish(self) -> Vec<Event> {
+ 		self.events
+ 	}
+ 
+@@ -163,11 +113,11 @@ impl Parser {
+ 		self.clear_expected_syntaxes();
+ 		m
+ 	}
+-	fn bump_assert(&mut self, kind: SyntaxKind) {
++	pub(crate) fn bump_assert(&mut self, kind: SyntaxKind) {
+ 		assert!(self.at(kind), "expected {kind:?}");
+ 		self.bump_remap(self.current());
+ 	}
+-	fn bump(&mut self) {
++	pub(crate) fn bump(&mut self) {
+ 		self.bump_remap(self.current());
+ 	}
+ 	fn bump_remap(&mut self, kind: SyntaxKind) {
+@@ -212,7 +162,7 @@ impl Parser {
+ 		}
+ 		self.kinds.get(offset).copied().unwrap_or(EOF)
+ 	}
+-	fn current(&self) -> SyntaxKind {
++	pub(crate) fn current(&self) -> SyntaxKind {
+ 		self.nth(0)
+ 	}
+ 	#[must_use]
+@@ -266,691 +216,186 @@ impl Drop for ExpectedSyntaxGuard {
+ 	}
+ }
+ 
+-#[derive(Clone, Debug, Copy)]
+-pub enum ExpectedSyntax {
+-	Named(&'static str),
+-	Unnamed(SyntaxKindSet),
++// pub struct Ranger {
++// 	pub pos: usize,
++// }
++// impl Ranger {
++// 	pub fn finish(self, p: &Parser) -> FinishedRanger {
++// 		FinishedRanger {
++// 			start_token: self.pos,
++// 			end_token: self.pos.max(p.offset.saturating_sub(1)),
++// 		}
++// 	}
++// }
++
++pub struct FinishedRanger {
++	pub start_token: usize,
++	#[allow(dead_code)]
++	pub end_token: usize,
+ }
+-impl fmt::Display for ExpectedSyntax {
+-	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+-		match self {
+-			Self::Named(name) => write!(f, "{name}"),
+-			Self::Unnamed(set) => write!(f, "{set}"),
+-		}
++impl FinishedRanger {
++	#[allow(dead_code)]
++	pub fn had_error_since(&self, p: &Parser) -> bool {
++		p.last_error_token >= self.start_token
+ 	}
+ }
+ 
+-fn expr(p: &mut Parser) -> CompletedMarker {
+-	let m = p.start();
+-	while p.at(T![local]) || p.at(T![assert]) {
+-		let m = p.start();
+-
+-		if p.at(T![local]) {
+-			p.bump();
+-			loop {
+-				if p.at(T![;]) {
+-					p.bump();
+-					break;
+-				}
+-				bind(p);
+-
+-				if p.at(T![,]) {
+-					p.bump();
+-					continue;
+-				}
+-				p.expect(T![;]);
+-				break;
+-			}
+-			m.complete(p, STMT_LOCAL);
+-		} else {
+-			assertion(p);
+-			p.expect(T![;]);
+-			m.complete(p, STMT_ASSERT);
+-		}
+-	}
+-	match expr_binding_power(p, 0) {
+-		Ok(m) | Err(m) => m,
+-	};
+-	m.complete(p, EXPR)
++#[must_use]
++pub struct Marker {
++	start_event_idx: usize,
++	bomb: DropBomb,
+ }
+-
+-fn expr_binding_power(
+-	p: &mut Parser,
+-	minimum_binding_power: u8,
+-) -> Result<CompletedMarker, CompletedMarker> {
+-	let mut lhs = lhs(p)?;
+-
+-	while let Some(op) = BinaryOperatorKind::cast(p.current())
+-		.or_else(|| p.at(T!['{']).then_some(BinaryOperatorKind::MetaObjectApply))
+-	{
+-		let (left_binding_power, right_binding_power) = op.binding_power();
+-		if left_binding_power < minimum_binding_power {
+-			break;
+-		}
+-
+-		let m = lhs.wrap(p, EXPR, false);
+-
+-		// Object apply is not a real operator, we dont have something to bump
+-		if op != BinaryOperatorKind::MetaObjectApply {
+-			p.bump();
+-		}
+-
+-		let m = m.precede(p);
+-		let parsed_rhs = if p.at(T![local]) || p.at(T![assert]) {
+-			expr(p);
+-			true
+-		} else {
+-			expr_binding_power(p, right_binding_power)
+-				.map(|v| v.precede(p).complete(p, EXPR))
+-				.is_ok()
+-		};
+-		lhs = m.complete(
+-			p,
+-			if op == BinaryOperatorKind::MetaObjectApply {
+-				EXPR_OBJ_EXTEND
+-			} else {
+-				EXPR_BINARY
+-			},
+-		);
+-
+-		if !parsed_rhs {
+-			break;
++impl Marker {
++	fn new(pos: usize) -> Self {
++		Self {
++			start_event_idx: pos,
++			bomb: DropBomb::new("marked dropped while not completed"),
+ 		}
+ 	}
+-	Ok(lhs)
+-}
++	fn complete_raw(
++		mut self,
++		p: &mut Parser,
++		kind: SyntaxKind,
++		error: Option<SyntaxError>,
++	) -> CompletedMarker {
++		self.bomb.defuse();
++		assert!(
++			!kind.is_enum(),
++			"{kind:?} is a enum kind, you should use variant kinds instead"
++		);
++		// TODO: is_lexer should return true if enum variant has #[regex]/#[token] over it, or it is defined as lexer error explicitly
++		// debug_assert!(
++		// 	!kind.is_lexer(),
++		// 	"{kind:?} should be only emitted by lexer, not used directly"
++		// );
++		let event_at_pos = &mut p.events[self.start_event_idx];
++		assert!(matches!(event_at_pos, Event::Pending));
++
++		*event_at_pos = Event::Start {
++			kind,
++			forward_parent: None,
++		};
+ 
+-const COMPSPEC: SyntaxKindSet = TS![for if];
+-fn compspec(p: &mut Parser) -> CompletedMarker {
+-	assert!(p.at_ts(COMPSPEC));
+-	if p.at(T![for]) {
+-		if p.nth_at(1, T!['[']) && p.nth_at(2, IDENT) && p.nth_at(3, T![']']) && p.nth_at(4, T![:])
+-		{
+-			let m = p.start();
+-			p.bump_assert(T![for]);
+-			p.bump_assert(T!['[']);
+-			name(p);
+-			p.expect(T![']']);
+-			visibility(p);
+-			destruct(p);
+-			p.expect(T![in]);
+-			expr(p);
+-			return m.complete(p, FOR_OBJ_SPEC);
++		let finish_event_idx = p.events.len();
++		p.events.push(Event::Finish {
++			wrapper: None,
++			error: error.map(Box::new),
++		});
++		p.entered -= 1;
++		p.clear_outdated_hints();
++		CompletedMarker {
++			start_event_idx: self.start_event_idx,
++			finish_event_idx,
+ 		}
+-		let m = p.start();
+-		p.bump();
+-		destruct(p);
+-		p.expect(T![in]);
+-		expr(p);
+-		m.complete(p, FOR_SPEC)
+-	} else if p.at(T![if]) {
+-		let m = p.start();
+-		p.bump();
+-		expr(p);
+-		m.complete(p, IF_SPEC)
+-	} else {
+-		unreachable!()
+ 	}
+-}
+-
+-fn comma(p: &mut Parser) -> bool {
+-	comma_with_alternatives(p, TS![])
+-}
+-fn comma_with_alternatives(p: &mut Parser, set: SyntaxKindSet) -> bool {
+-	if p.at(T![,]) {
+-		p.bump();
+-		true
+-	} else if p.at_ts(set) {
+-		let _ex = p.expected_syntax_name("comma");
+-		p.expect_with_recovery_set(T![,], TS![]);
+-		true
+-	} else {
+-		false
+-	}
+-}
+-
+-fn field_name(p: &mut Parser) {
+-	let _e = p.expected_syntax_name("field name");
+-	let m = p.start();
+-	if p.at(T!['[']) {
+-		p.bump();
+-		expr(p);
+-		p.expect(T![']']);
+-		m.complete(p, FIELD_NAME_DYNAMIC);
+-	} else if p.at(IDENT) {
+-		name(p);
+-		m.complete(p, FIELD_NAME_FIXED);
+-	} else if Text::can_cast(p.current()) {
+-		text(p);
+-		m.complete(p, FIELD_NAME_FIXED);
+-	} else {
+-		m.forget(p);
+-		// Recover with ::, :::
+-		p.error_with_recovery_set(TS![; : '(']);
++	pub fn complete(self, p: &mut Parser, kind: SyntaxKind) -> CompletedMarker {
++		self.complete_raw(p, kind, None)
+ 	}
+-}
+-fn visibility(p: &mut Parser) {
+-	let m = p.start();
+-	if !p.at_ts(TS![:]) {
+-		p.error_with_recovery_set(TS![=]);
+-	}
+-	p.bump();
+-	'colons: {
+-		if !p.at_ts(TS![:]) {
+-			break 'colons;
+-		}
+-		p.bump();
+-		if !p.at_ts(TS![:]) {
+-			break 'colons;
+-		}
+-		p.bump();
++	pub fn complete_error(self, p: &mut Parser, msg: impl AsRef<str>) -> CompletedMarker {
++		self.complete_raw(
++			p,
++			SyntaxKind::ERROR_CUSTOM,
++			Some(SyntaxError::Custom {
++				error: msg.as_ref().to_owned(),
++			}),
++		)
++	}
++	pub fn complete_missing(self, p: &mut Parser, expected: ExpectedSyntax) -> CompletedMarker {
++		self.complete_raw(
++			p,
++			SyntaxKind::ERROR_MISSING_TOKEN,
++			Some(SyntaxError::Missing { expected }),
++		)
+ 	}
+-	m.complete(p, VISIBILITY);
+-}
+-fn assertion(p: &mut Parser) {
+-	let m = p.start();
+-	p.bump_assert(T![assert]);
+-	expr(p);
+-	if p.at(T![:]) {
+-		p.bump();
+-		expr(p);
+-	}
+-	m.complete(p, ASSERTION);
+-}
+-fn object(p: &mut Parser) -> CompletedMarker {
+-	let m_t = p.start();
+-	let m = p.start();
+-	p.bump_assert(T!['{']);
+-
+-	let mut elems = 0;
+-	let mut compspecs = Vec::new();
+-	let mut asserts = Vec::new();
+-	loop {
+-		if p.at(T!['}']) {
+-			p.bump();
+-			break;
+-		}
+-		if p.at_ts(TS![for]) {
+-			if elems == 0 {
+-				let m = p.start();
+-				m.complete_missing(p, ExpectedSyntax::Named("field definition"));
+-			}
+-			while p.at_ts(COMPSPEC) {
+-				compspecs.push(compspec(p));
+-			}
+-			if comma_with_alternatives(p, TS![;]) {
+-				continue;
+-			}
+-			p.expect(R_BRACE);
+-			break;
+-		}
+-		let m = p.start();
+-		if p.at(T![local]) {
+-			obj_local(p);
+-			m.complete(p, MEMBER_BIND_STMT);
+-		} else if p.at(T![assert]) {
+-			assertion(p);
+-			asserts.push(m.complete(p, MEMBER_ASSERT_STMT));
+-		} else {
+-			field_name(p);
+-			if p.at(T![+]) {
+-				p.bump();
+-			}
+-			let params = if p.at(T!['(']) {
+-				params_desc(p);
+-				visibility(p);
+-				expr(p);
+-				true
+-			} else {
+-				visibility(p);
+-				if p.at(T![function]) {
+-					p.bump_assert(T![function]);
+-					params_desc(p);
+-					expr(p);
+-					true
+-				} else {
+-					expr(p);
+-					false
+-				}
+-			};
+-			elems += 1;
+-
+-			if params {
+-				m.complete(p, MEMBER_FIELD_METHOD)
+-			} else {
+-				m.complete(p, MEMBER_FIELD_NORMAL)
+-			};
+-		}
+-		while p.at_ts(COMPSPEC) {
+-			compspecs.push(compspec(p));
+-		}
+-		if comma_with_alternatives(p, TS![;]) {
+-			continue;
+-		}
+-		p.expect(R_BRACE);
+-		break;
++	pub fn complete_unexpected(
++		self,
++		p: &mut Parser,
++		expected: ExpectedSyntax,
++		found: SyntaxKind,
++	) -> CompletedMarker {
++		self.complete_raw(
++			p,
++			SyntaxKind::ERROR_UNEXPECTED_TOKEN,
++			Some(SyntaxError::Unexpected { expected, found }),
++		)
+ 	}
+ 
+-	if elems > 1 && !compspecs.is_empty() {
+-		for errored in compspecs {
+-			errored.wrap_error(
+-				p,
+-				"compspec may only be used if there is only one object element",
+-				true,
+-			);
+-		}
+-		m.complete(p, OBJ_BODY_MEMBER_LIST);
+-	} else if !compspecs.is_empty() {
+-		for errored in asserts {
+-			errored.wrap_error(p, "asserts can't be used in object comprehensions", true);
+-		}
+-		m.complete(p, OBJ_BODY_COMP);
+-	} else {
+-		m.complete(p, OBJ_BODY_MEMBER_LIST);
+-	}
+-	m_t.complete(p, EXPR_OBJECT)
+-}
+-fn param(p: &mut Parser) {
+-	let m = p.start();
+-	destruct(p);
+-	if p.at(T![=]) {
+-		p.bump();
+-		expr(p);
+-	}
+-	m.complete(p, PARAM);
+-}
+-fn params_desc(p: &mut Parser) -> CompletedMarker {
+-	let m = p.start();
+-	p.bump_assert(T!['(']);
++	pub fn forget(mut self, p: &mut Parser) {
++		self.bomb.defuse();
++		let event_at_pos = &mut p.events[self.start_event_idx];
++		assert!(matches!(event_at_pos, Event::Pending));
+ 
+-	loop {
+-		if p.at(T![')']) {
+-			p.bump();
+-			break;
+-		}
+-		param(p);
+-		if comma(p) {
+-			continue;
+-		}
+-		p.expect(T![')']);
+-		break;
++		*event_at_pos = Event::Noop;
++		p.entered -= 1;
++		p.clear_outdated_hints();
+ 	}
+-
+-	m.complete(p, PARAMS_DESC)
+ }
+-fn args_desc(p: &mut Parser) {
+-	let m = p.start();
+-	p.bump_assert(T!['(']);
+-
+-	let started_named = Cell::new(false);
+-	let mut unnamed_after_named = Vec::new();
+-
+-	loop {
+-		if p.at(T![')']) {
+-			break;
+-		}
+-
+-		let m = p.start();
+-		if p.at(IDENT) && p.nth_at(1, T![=]) {
+-			name(p);
+-			p.bump();
+-			expr(p);
+-			m.complete(p, ARG);
+-			started_named.set(true);
+-		} else {
+-			expr(p);
+-			let arg = m.complete(p, ARG);
+-			if started_named.get() {
+-				unnamed_after_named.push(arg);
+-			}
+-		}
+-		if comma(p) {
+-			continue;
+-		}
+-		break;
+-	}
+-	p.expect(T![')']);
+-	if p.at(T![tailstrict]) {
+-		p.bump();
+-	}
+-
+-	for errored in unnamed_after_named {
+-		errored.wrap_error(p, "can't use positional arguments after named", true);
+-	}
+-
+-	m.complete(p, ARGS_DESC);
++pub struct CompletedMarker {
++	start_event_idx: usize,
++	finish_event_idx: usize,
+ }
+-
+-fn array(p: &mut Parser) -> CompletedMarker {
+-	// Start the list node
+-	let m = p.start();
+-	p.bump_assert(T!['[']);
+-
+-	let mut compspecs = Vec::new();
+-	let mut elems = 0;
+-
+-	loop {
+-		if p.at(T![']']) {
+-			p.bump();
+-			break;
+-		}
+-		if elems != 0 && p.at_ts(TS![for]) {
+-			while p.at_ts(COMPSPEC) {
+-				compspecs.push(compspec(p));
+-			}
+-			if comma(p) {
+-				continue;
++impl CompletedMarker {
++	pub(super) fn precede(self, p: &mut Parser) -> Marker {
++		let new_m = p.start();
++		match &mut p.events[self.start_event_idx] {
++			Event::Start { forward_parent, .. } => {
++				*forward_parent = Some(
++					NonZeroUsize::new(new_m.start_event_idx - self.start_event_idx).expect("!= 0"),
++				);
+ 			}
+-			p.expect(T![']']);
+-			break;
++			_ => unreachable!(),
+ 		}
+-		expr(p);
+-		elems += 1;
+-		while p.at_ts(COMPSPEC) {
+-			compspecs.push(compspec(p));
+-		}
+-		if comma(p) {
+-			continue;
+-		}
+-		p.expect(T![']']);
+-		break;
+-	}
+ 
+-	if elems > 1 && !compspecs.is_empty() {
+-		for spec in compspecs {
+-			spec.wrap_error(
+-				p,
+-				"compspec may only be used if there is only one array element",
+-				true,
+-			);
+-		}
+-
+-		m.complete(p, EXPR_ARRAY)
+-	} else if !compspecs.is_empty() {
+-		m.complete(p, EXPR_ARRAY_COMP)
+-	} else {
+-		m.complete(p, EXPR_ARRAY)
++		new_m
+ 	}
+-}
+-/// Returns true if it was slice, false if just index
+-#[must_use]
+-fn slice_desc_or_index(p: &mut Parser) -> bool {
+-	let m = p.start();
+-	p.bump();
+-	// Start
+-	if !p.at(T![:]) {
+-		expr(p);
+-	}
+-	if p.at(T![:]) {
+-		p.bump();
+-		// End
+-		if !p.at_ts(TS![']' :]) {
+-			expr(p).wrap(p, SLICE_DESC_END, true);
+-		}
+-		if p.at(T![:]) {
+-			p.bump();
+-			// Step
+-			if !p.at(T![']']) {
+-				expr(p).wrap(p, SLICE_DESC_STEP, true);
++	/// Create new node around existing marker
++	/// If `previous_pos` is set - the wrapping node would not include everything that happened between wrapped node end and the current position of the parser
++	fn wrap_raw(
++		self,
++		p: &mut Parser,
++		kind: SyntaxKind,
++		error: Option<SyntaxError>,
++		previous_pos: bool,
++	) -> Self {
++		let new_m = p.start();
++		match &mut p.events[self.start_event_idx] {
++			Event::Start { forward_parent, .. } => {
++				*forward_parent = Some(
++					NonZeroUsize::new(new_m.start_event_idx - self.start_event_idx).expect("!= 0"),
++				);
+ 			}
++			_ => unreachable!(),
+ 		}
+-	} else {
+-		// It was not a slice
+-		p.expect(T![']']);
+-		m.forget(p);
+-		return false;
+-	}
+-	p.expect(T![']']);
+-	m.complete(p, SLICE_DESC);
+-	true
+-}
+-
+-fn suffix(p: &mut Parser) {
+-	loop {
+-		let start = p.start();
+-		let _marker: CompletedMarker = if p.at(T![?]) {
+-			p.bump();
+-			p.expect(T![.]);
+-			if p.at(IDENT) {
+-				name(p);
+-				start.complete(p, SUFFIX_INDEX)
+-			} else if p.at(T!['[']) {
+-				p.bump();
+-				expr(p);
+-				p.expect(T![']']);
+-				start.complete(p, SUFFIX_INDEX_EXPR)
+-			} else {
+-				start.complete_missing(p, ExpectedSyntax::Named("index"))
+-			}
+-		} else if p.at(T![.]) {
+-			p.bump();
+-			name(p);
+-			start.complete(p, SUFFIX_INDEX)
+-		} else if p.at(T!['[']) {
+-			if slice_desc_or_index(p) {
+-				start.complete(p, SUFFIX_SLICE)
+-			} else {
+-				start.complete(p, SUFFIX_INDEX_EXPR)
+-			}
+-		} else if p.at(T!['(']) {
+-			args_desc(p);
+-			start.complete(p, SUFFIX_APPLY)
+-		} else {
+-			start.forget(p);
+-			break;
+-		};
+-	}
+-}
+-
+-fn lhs(p: &mut Parser) -> Result<CompletedMarker, CompletedMarker> {
+-	let lhs = lhs_basic(p)?;
+ 
+-	suffix(p);
++		let completed = new_m.complete_raw(p, kind, error);
+ 
+-	Ok(lhs)
+-}
+-fn name(p: &mut Parser) {
+-	let m = p.start();
+-	p.expect(IDENT);
+-	m.complete(p, NAME);
+-}
+-fn destruct_rest(p: &mut Parser) {
+-	let m = p.start();
+-	p.bump_assert(T![...]);
+-	if p.at(IDENT) {
+-		p.bump();
+-	}
+-	m.complete(p, DESTRUCT_REST);
+-}
+-fn destruct_object_field(p: &mut Parser) {
+-	let m = p.start();
+-	name(p);
+-	if p.at(T![:]) {
+-		p.bump();
+-		destruct(p);
+-	}
+-	if p.at(T![=]) {
+-		p.bump();
+-		expr(p);
+-	}
+-	m.complete(p, DESTRUCT_OBJECT_FIELD);
+-}
+-fn obj_local(p: &mut Parser) {
+-	let m = p.start();
+-	p.bump_assert(T![local]);
+-	bind(p);
+-	m.complete(p, OBJ_LOCAL);
+-}
+-fn destruct(p: &mut Parser) -> CompletedMarker {
+-	let m = p.start();
+-	let _ex = p.expected_syntax_name("destruction specifier");
+-	if p.at(T![?]) {
+-		p.bump();
+-		m.complete(p, DESTRUCT_SKIP)
+-	} else if p.at(T!['[']) {
+-		p.bump();
+-		// let mut had_rest = false;
+-		loop {
+-			if p.at(T![']']) {
+-				p.bump();
+-				break;
+-			} else if p.at(T![...]) {
+-				// let m_err = p.start_ranger();
+-				destruct_rest(p);
+-			// if had_rest {
+-			// 	p.custom_error(m_err.finish(p), "only one rest can be present in array");
+-			// }
+-			// had_rest = true;
+-			} else {
+-				destruct(p);
+-			}
+-			if p.at(T![,]) {
+-				p.bump();
+-				continue;
+-			}
+-			p.expect(T![']']);
+-			break;
+-		}
+-		m.complete(p, DESTRUCT_ARRAY)
+-	} else if p.at(T!['{']) {
+-		p.bump();
+-		let mut had_rest = false;
+-		loop {
+-			if p.at(T!['}']) {
+-				p.bump();
+-				break;
+-			} else if p.at(T![...]) {
+-				// let m_err = p.start_ranger();
+-				destruct_rest(p);
+-				// if had_rest {
+-				// 	p.custom_error(m_err.finish(p), "only one rest can be present in object");
+-				// }
+-				had_rest = true;
+-			} else {
+-				if had_rest {
+-					p.error_with_recovery_set(TS![]);
++		if previous_pos {
++			match &mut p.events[self.finish_event_idx] {
++				Event::Finish {
++					wrapper,
++					error: _error,
++				} => {
++					*wrapper = Some(
++						NonZeroUsize::new(completed.finish_event_idx - self.finish_event_idx)
++							.expect("!= 0"),
++					);
+ 				}
+-				destruct_object_field(p);
++				_ => unreachable!(),
+ 			}
+-			if p.at(T![,]) {
+-				p.bump();
+-				continue;
+-			}
+-			p.expect(T!['}']);
+-			break;
+ 		}
+-		m.complete(p, DESTRUCT_OBJECT)
+-	} else if p.at(IDENT) {
+-		name(p);
+-		m.complete(p, DESTRUCT_FULL)
+-	} else {
+-		m.forget(p);
+-		p.error_with_recovery_set(TS![; , '}', '(', :])
++		completed
+ 	}
+-}
+-fn bind(p: &mut Parser) {
+-	let m = p.start();
+-	if p.at(IDENT) && p.nth_at(1, T!['(']) {
+-		name(p);
+-		params_desc(p);
+-		p.expect(T![=]);
+-		expr(p);
+-		m.complete(p, BIND_FUNCTION)
+-	} else if p.at(IDENT) && p.nth_at(1, T![=]) && p.nth_at(2, T![function]) {
+-		name(p);
+-		p.expect(T![=]);
+-		p.expect(T![function]);
+-		params_desc(p);
+-		expr(p);
+-		m.complete(p, BIND_FUNCTION)
+-	} else {
+-		destruct(p);
+-		p.expect(T![=]);
+-		expr(p);
+-		m.complete(p, BIND_DESTRUCT)
+-	};
+-}
+-fn text(p: &mut Parser) {
+-	assert!(Text::can_cast(p.current()));
+-	p.bump();
+-}
+-fn number(p: &mut Parser) {
+-	assert!(Number::can_cast(p.current()));
+-	p.bump();
+-}
+-fn literal(p: &mut Parser) {
+-	assert!(Literal::can_cast(p.current()));
+-	p.bump();
+-}
+-fn lhs_basic(p: &mut Parser) -> Result<CompletedMarker, CompletedMarker> {
+-	let _e = p.expected_syntax_name("expression");
+-	Ok(if Literal::can_cast(p.current()) {
+-		let m = p.start();
+-		literal(p);
+-		m.complete(p, EXPR_LITERAL)
+-	} else if Text::can_cast(p.current()) {
+-		let m = p.start();
+-		text(p);
+-		m.complete(p, EXPR_STRING)
+-	} else if Number::can_cast(p.current()) {
+-		let m = p.start();
+-		number(p);
+-		m.complete(p, EXPR_NUMBER)
+-	} else if p.at(IDENT) {
+-		let m = p.start();
+-		name(p);
+-		m.complete(p, EXPR_VAR)
+-	} else if p.at(T![if]) {
+-		let m = p.start();
+-		p.bump();
+-		expr(p);
+-		p.expect(T![then]);
+-		expr(p).wrap(p, TRUE_EXPR, true);
+-		if p.at(T![else]) {
+-			p.bump();
+-			expr(p).wrap(p, FALSE_EXPR, true);
+-		}
+-		m.complete(p, EXPR_IF_THEN_ELSE)
+-	} else if p.at(T!['[']) {
+-		array(p)
+-	} else if p.at(T!['{']) {
+-		object(p)
+-	} else if p.at(T![function]) {
+-		let m = p.start();
+-		p.bump();
+-		params_desc(p);
+-		expr(p);
+-		m.complete(p, EXPR_FUNCTION)
+-	} else if p.at(T![error]) {
+-		let m = p.start();
+-		p.bump();
+-		expr(p);
+-		m.complete(p, EXPR_ERROR)
+-	} else if p.at(T![import]) || p.at(T![importstr]) || p.at(T![importbin]) {
+-		let m = p.start();
+-		p.bump();
+-		text(p);
+-		m.complete(p, EXPR_IMPORT)
+-	} else if let Some(op) = UnaryOperatorKind::cast(p.current()) {
+-		let ((), right_binding_power) = op.binding_power();
+-
+-		let m = p.start();
+-		p.bump();
+-		let _ = expr_binding_power(p, right_binding_power).map(|v| v.precede(p).complete(p, EXPR));
+-		m.complete(p, EXPR_UNARY)
+-	} else if p.at(T!['(']) {
+-		let m = p.start();
+-		p.bump();
+-		expr(p);
+-		p.expect(T![')']);
+-		m.complete(p, EXPR_PARENED)
+-	} else {
+-		return Err(p.error_with_no_skip());
+-	})
+-}
+-
+-impl Parse {
+-	pub fn syntax(&self) -> SyntaxNode {
+-		SyntaxNode::new_root(self.green_node.clone())
++	pub fn wrap(self, p: &mut Parser, kind: SyntaxKind, previous_pos: bool) -> Self {
++		self.wrap_raw(p, kind, None, previous_pos)
++	}
++	pub fn wrap_error(self, p: &mut Parser, msg: impl AsRef<str>, previous_pos: bool) -> Self {
++		self.wrap_raw(
++			p,
++			SyntaxKind::ERROR_CUSTOM,
++			Some(SyntaxError::Custom {
++				error: msg.as_ref().to_owned(),
++			}),
++			previous_pos,
++		)
+ 	}
+ }
+diff --git a/crates/jrsonnet-rowan-parser/src/syntax_error.rs b/crates/jrsonnet-rowan-parser/src/syntax_error.rs
+new file mode 100644
+index 00000000..689688b0
+--- /dev/null
++++ b/crates/jrsonnet-rowan-parser/src/syntax_error.rs
+@@ -0,0 +1,53 @@
++use std::fmt;
++
++use rowan::TextRange;
++
++use crate::{SyntaxKind, token_set::SyntaxKindSet};
++
++#[derive(Clone, Debug)]
++pub enum SyntaxError {
++	Unexpected {
++		expected: ExpectedSyntax,
++		found: SyntaxKind,
++	},
++	Missing {
++		expected: ExpectedSyntax,
++	},
++	Custom {
++		error: String,
++	},
++	Hint {
++		error: String,
++	},
++}
++impl fmt::Display for SyntaxError {
++	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++		match self {
++			SyntaxError::Unexpected { expected, found } => {
++				write!(f, "unexpected {found:?}, expecting {expected}")
++			}
++			SyntaxError::Missing { expected } => write!(f, "missing {expected}"),
++			SyntaxError::Custom { error } | SyntaxError::Hint { error } => write!(f, "{error}"),
++		}
++	}
++}
++
++#[derive(Debug)]
++pub struct LocatedSyntaxError {
++	pub error: SyntaxError,
++	pub range: TextRange,
++}
++
++#[derive(Clone, Debug, Copy)]
++pub enum ExpectedSyntax {
++	Named(&'static str),
++	Unnamed(SyntaxKindSet),
++}
++impl fmt::Display for ExpectedSyntax {
++	fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
++		match self {
++			Self::Named(name) => write!(f, "{name}"),
++			Self::Unnamed(set) => write!(f, "{set}"),
++		}
++	}
++}
+diff --git a/crates/jrsonnet-rowan-parser/src/generated/syntax_kinds.rs b/crates/jrsonnet-rowan-parser/src/syntax_kinds.rs
+similarity index 100%
+rename from crates/jrsonnet-rowan-parser/src/generated/syntax_kinds.rs
+rename to crates/jrsonnet-rowan-parser/src/syntax_kinds.rs
+diff --git a/xtask/src/sourcegen/mod.rs b/xtask/src/sourcegen/mod.rs
+index 5d6fcdf2..6e4f68fb 100644
+--- a/xtask/src/sourcegen/mod.rs
++++ b/xtask/src/sourcegen/mod.rs
+@@ -90,7 +90,7 @@ pub fn generate_ungrammar() -> Result<()> {
+ 	ensure_file_contents(
+ 		&PathBuf::from(concat!(
+ 			env!("CARGO_MANIFEST_DIR"),
+-			"/../crates/jrsonnet-rowan-parser/src/generated/syntax_kinds.rs",
++			"/../crates/jrsonnet-rowan-parser/src/syntax_kinds.rs",
+ 		)),
+ 		&syntax_kinds,
+ 	);

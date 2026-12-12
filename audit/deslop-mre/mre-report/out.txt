@@ -1,0 +1,19 @@
+error[module-cycle]: 4 modules in `report` use each other in a circle
+  --> src/a.rs:4:1
+  = note: members: a, b, c, d
+  = note: src/a.rs:4:1: `a` uses `b` by 1 item: B1
+  = note: src/b.rs:3:1: `b` uses `c` by 1 item: C1
+  = note: src/c.rs:2:1: `c` uses `a` by 1 item: A1
+  = note: src/c.rs:3:1: `c` uses `d` by 1 item: D1
+  = note: src/d.rs:2:1: `d` uses `c` by 2 items: C1, fc2
+  = note: src/b.rs:4:1: `b` uses `a` by 3 items: A1, A2, A3
+    ┌─▶ a
+    │     ┃ a.rs:4  fa uses B1
+    │     ▼
+    │   b
+    │     │ b.rs:4  fb2 uses A1, A2, A3
+    └─────┘
+    not drawn: 2 more modules, 4 more ties
+
+deslop-please: 1 error, well done!
+exit=1

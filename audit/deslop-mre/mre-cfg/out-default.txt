@@ -1,0 +1,26 @@
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  --> src/g3_a.rs:3:1
+  = note: members: g3_a, g3_b
+  = note: src/g3_a.rs:3:1: `g3_a` uses `g3_b` by 1 item: f
+  = note: src/g3_b.rs:2:1: `g3_b` uses `g3_a` by 1 item: Anchor
+    ┌─▶ g3_a
+    │     ┃ g3_a.rs:3  helper uses f
+    │     ▼
+    │   g3_b
+    │     │ g3_b.rs:2  back uses Anchor
+    └─────┘
+
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  --> src/g6_a.rs:3:1
+  = note: members: g6_a, g6_b
+  = note: src/g6_a.rs:3:1: `g6_a` uses `g6_b` by 1 item: f
+  = note: src/g6_b.rs:2:1: `g6_b` uses `g6_a` by 1 item: Anchor
+    ┌─▶ g6_a
+    │     ┃ g6_a.rs:3  f uses f
+    │     ▼
+    │   g6_b
+    │     │ g6_b.rs:2  back uses Anchor
+    └─────┘
+
+deslop-please: 2 errors, well done!
+exit=1

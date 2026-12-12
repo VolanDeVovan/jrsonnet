@@ -1,0 +1,57 @@
+
+== jrsonnet-evaluator: deslop edges 85, rust-analyzer edges 105, common 85
+  only rust-analyzer: ('analyze', 'function') 2 refs: names!×2
+  only rust-analyzer: ('analyze', 'gc') 2 refs: WithCapacityExt#×1, impl#[`std::collections::HashSet<V, FxBuildHasher>`][WithCapacityExt]with_capacity().×1
+  only rust-analyzer: ('async_import', 'error') 8 refs: Result#×8
+  only rust-analyzer: ('async_import', 'import') 15 refs: AsPathLike#×6, ResolvePathOwned#×4, ImportResolver#×2, ResolvePathOwned#Str#×1, AsPathLike#as_path().×1
+  only rust-analyzer: ('error', 'obj') 3 refs: LocalObj#×2, impl#[`LocalObj<'s>`]fields_ex().×1
+  only rust-analyzer: ('evaluate', 'arr') 44 refs: LocalArr#×14, impl#[`LocalArr<'s>`]len().×8, impl#[`LocalArr<'s>`]len32().×7, impl#[`LocalArr<'s>`]get32().×4, impl#[`LocalArr<'s>`]new().×2
+  only rust-analyzer: ('function', 'typed') 3 refs: FromUntyped#×1, IntoUntyped#×1, Typed#×1
+  only rust-analyzer: ('integrations', 'arr') 12 refs: LocalArr#×5, impl#[`LocalArr<'s>`]new().×2, impl#[`LocalArr<'s>`]eager().×2, impl#[`LocalArr<'s>`]len().×1, impl#[`LocalArr<'s>`]len32().×1
+  only rust-analyzer: ('manifest', 'arr') 6 refs: impl#[`LocalArr<'s>`]len32().×3, impl#[`LocalArr<'s>`]get32().×3
+  only rust-analyzer: ('manifest', 'obj') 5 refs: impl#[`LocalObj<'s>`]fields().×2, impl#[`LocalObj<'s>`]get().×2, impl#[`LocalObj<'s>`]run_assertions().×1
+  only rust-analyzer: ('obj', 'gc') 3 refs: WithCapacityExt#×1, impl#[`std::collections::HashMap<K, V, FxBuildHasher>`][WithCapacityExt]with_capacity().×1, impl#[`std::collections::HashMap<K, V, FxBuildHasher>`][WithCapacityExt]new().×1
+  only rust-analyzer: ('stack', 'error') 7 refs: ErrorKind#×3, Error#×2, ErrorKind#StackOverflow#×2
+  only rust-analyzer: ('stdlib', 'arr') 3 refs: impl#[`LocalArr<'s>`]len().×1, impl#[`LocalArr<'s>`]len32().×1, impl#[`LocalArr<'s>`]get32().×1
+  only rust-analyzer: ('stdlib', 'obj') 5 refs: LocalObj#×3, impl#[`LocalObj<'s>`]get().×2
+  only rust-analyzer: ('trace', 'analyze') 19 refs: DiagLevel#×6, Diagnostic#message.×4, Diagnostic#level.×3, DiagLevel#Error#×2, DiagLevel#Warning#×2
+  only rust-analyzer: ('trace', 'error') 46 refs: impl#[Error]error().×9, ErrorKind#×8, Error#×6, ErrorKind#StaticAnalysisError#×4, impl#[Error]trace().×4
+  only rust-analyzer: ('trace', 'import') 5 refs: ResolvePathOwned#×3, ResolvePathOwned#Str#×1, ResolvePathOwned#Path#×1
+  only rust-analyzer: ('typed', 'arr') 22 refs: LocalArr#×9, impl#[`LocalArr<'s>`]len32().×4, impl#[`LocalArr<'s>`]get32().×3, impl#[`LocalArr<'s>`]len().×2, impl#[`LocalArr<'s>`]new().×2
+  only rust-analyzer: ('typed', 'function') 4 refs: LocalFunc#×4
+  only rust-analyzer: ('val', 'typed') 2 refs: BoundedUsize#×2
+  refs on common edges: deslop 1363 vs RA 2844
+
+== jrsonnet-gc: deslop edges 72, rust-analyzer edges 87, common 72
+  only rust-analyzer: ('barrier', 'heap') 1 refs: impl#[HeapInner]remember().×1
+  only rust-analyzer: ('buffer', 'heap') 3 refs: impl#[HeapInner]alloc_buffer().×2, impl#[HeapInner]free_buffer().×1
+  only rust-analyzer: ('istr', 'heap') 5 refs: impl#[HeapInner]promote().×2, impl#[HeapInner]intern().×1, impl#[HeapInner]alloc_loose().×1, impl#[HeapInner]lookup().×1
+  only rust-analyzer: ('map', 'barrier') 5 refs: CellEpoch#×3, impl#[CellEpoch]new().×1, impl#[CellEpoch]record().×1
+  only rust-analyzer: ('map', 'buffer') 11 refs: GcAlloc#×6, impl#[GcAlloc]trace().×3, impl#[GcAlloc]new().×2
+  only rust-analyzer: ('map', 'cells') 22 refs: ExclusiveGuard#×5, GcRef#×5, impl#[`ExclusiveGuard<'a>`]new().×4, assert_no_cells().×3, assert_shared().×3
+  only rust-analyzer: ('map', 'gcbox') 3 refs: RawGc#×3
+  only rust-analyzer: ('map', 'root') 63 refs: Rootable#Rooted#×20, RootClone#×10, Rootable#×9, Rootable#unroot().×8, RootClone#root().×8
+  only rust-analyzer: ('map', 'scope') 6 refs: Scope#×6
+  only rust-analyzer: ('map', 'trace') 31 refs: Trace#×9, SendDrop#×6, Trace#trace().×6, Visitor#×4, Trace#NEEDS_TRACE.×4
+  only rust-analyzer: ('proj', 'gcbox') 2 refs: RawGc#×2
+  only rust-analyzer: ('proj', 'member') 9 refs: Member#×4, impl#[`Member<T>`]from_raw().×2, impl#[`Member<T>`]pinned().×1, impl#[`Member<T>`]root().×1, impl#[`Member<T>`]raw().×1
+  only rust-analyzer: ('proj', 'root') 4 refs: RootClone#×2, Rootable#×2
+  only rust-analyzer: ('proj', 'scope') 12 refs: Local#×5, IntoHeap#×2, Scope#×2, impl#[`Local<'_, T>`]raw().×2, impl#[`Local<'s, T>`]into_ref().×1
+  only rust-analyzer: ('proj', 'trace') 31 refs: NoGc#×10, NonMoving#×10, DropKind#×3, SendDrop#×2, Trace#×2
+  refs on common edges: deslop 628 vs RA 1080
+
+== jrsonnet-rowan-parser: deslop edges 10, rust-analyzer edges 23, common 10
+  only rust-analyzer: ('event', 'ast') 1 refs: AstToken#×1
+  only rust-analyzer: ('event', 'generated') 7 refs: SyntaxKind#×4, Trivia#×2, impl#[Trivia][AstToken]can_cast().×1
+  only rust-analyzer: ('event', 'language') 5 refs: JsonnetLanguage#×3, impl#[JsonnetLanguage][Language]kind_to_raw().×2
+  only rust-analyzer: ('event', 'lex') 8 refs: Lexeme#×3, Lexeme#range.×2, Lexeme#kind.×2, Lexeme#text.×1
+  only rust-analyzer: ('lex', 'generated') 4 refs: SyntaxKind#×3, impl#[SyntaxKind]from_raw().×1
+  only rust-analyzer: ('marker', 'generated') 15 refs: SyntaxKind#×10, SyntaxKind#ERROR_CUSTOM#×2, impl#[SyntaxKind]is_enum().×1, SyntaxKind#ERROR_MISSING_TOKEN#×1, SyntaxKind#ERROR_UNEXPECTED_TOKEN#×1
+  only rust-analyzer: ('parser', 'ast') 1 refs: AstToken#×1
+  only rust-analyzer: ('parser', 'generated') 219 refs: T!×95, SyntaxKind#×13, SyntaxKind#IDENT#×10, BinaryOperatorKind#×5, SyntaxKind#EOF#×5
+  only rust-analyzer: ('parser', 'language') 3 refs: SyntaxNode#×3
+  only rust-analyzer: ('parser', 'precedence') 2 refs: impl#[BinaryOperatorKind]binding_power().×1, impl#[UnaryOperatorKind]binding_power().×1
+  only rust-analyzer: ('parser', 'token_set') 33 refs: TS!×21, SyntaxKindSet#×8, impl#[SyntaxKindSet]ALL.×1, impl#[SyntaxKindSet]with().×1, impl#[SyntaxKindSet]union().×1
+  only rust-analyzer: ('precedence', 'generated') 30 refs: BinaryOperatorKind#×2, UnaryOperatorKind#×2, BinaryOperatorKind#MetaObjectApply#×1, BinaryOperatorKind#Div#×1, BinaryOperatorKind#Modulo#×1
+  only rust-analyzer: ('token_set', 'generated') 14 refs: SyntaxKind#×11, impl#[SyntaxKind]from_raw().×2, SyntaxKind#LEXING_ERROR#×1
+  refs on common edges: deslop 667 vs RA 801

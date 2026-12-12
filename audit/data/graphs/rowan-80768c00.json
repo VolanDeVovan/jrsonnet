@@ -1,0 +1,266 @@
+{
+ "module_siblings": {
+  "lib": {
+   "edges": {
+    "lib::ast -> lib::language": 15,
+    "lib::ast -> lib::syntax_kinds": 5,
+    "lib::event -> lib::ast": 1,
+    "lib::event -> lib::generated": 3,
+    "lib::event -> lib::language": 8,
+    "lib::event -> lib::lex": 8,
+    "lib::event -> lib::syntax_error": 11,
+    "lib::event -> lib::syntax_kinds": 4,
+    "lib::generated -> lib::ast": 302,
+    "lib::generated -> lib::language": 279,
+    "lib::generated -> lib::syntax_kinds": 423,
+    "lib::grammar -> lib::ast": 1,
+    "lib::grammar -> lib::generated": 29,
+    "lib::grammar -> lib::parser": 341,
+    "lib::grammar -> lib::precedence": 2,
+    "lib::grammar -> lib::syntax_error": 5,
+    "lib::grammar -> lib::syntax_kinds": 175,
+    "lib::grammar -> lib::token_set": 19,
+    "lib::language -> lib::syntax_kinds": 7,
+    "lib::lex -> lib::syntax_kinds": 4,
+    "lib::parser -> lib::event": 32,
+    "lib::parser -> lib::syntax_error": 40,
+    "lib::parser -> lib::syntax_kinds": 29,
+    "lib::parser -> lib::token_set": 15,
+    "lib::precedence -> lib::generated": 30,
+    "lib::syntax_error -> lib::syntax_kinds": 2,
+    "lib::syntax_error -> lib::token_set": 2,
+    "lib::token_set -> lib::syntax_kinds": 14
+   },
+   "scc": []
+  }
+ },
+ "modules": {
+  "edges": [
+   {
+    "from": "lib",
+    "to": "lib::ast",
+    "count": 3
+   },
+   {
+    "from": "lib",
+    "to": "lib::event",
+    "count": 6
+   },
+   {
+    "from": "lib",
+    "to": "lib::generated::nodes",
+    "count": 7
+   },
+   {
+    "from": "lib",
+    "to": "lib::grammar",
+    "count": 1
+   },
+   {
+    "from": "lib",
+    "to": "lib::lex",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::parser",
+    "count": 4
+   },
+   {
+    "from": "lib",
+    "to": "lib::syntax_error",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::syntax_kinds",
+    "count": 1
+   },
+   {
+    "from": "lib",
+    "to": "lib::token_set",
+    "count": 1
+   },
+   {
+    "from": "lib::ast",
+    "to": "lib::language",
+    "count": 9
+   },
+   {
+    "from": "lib::ast",
+    "to": "lib::syntax_kinds",
+    "count": 3
+   },
+   {
+    "from": "lib::ast::support",
+    "to": "lib::ast",
+    "count": 9
+   },
+   {
+    "from": "lib::ast::support",
+    "to": "lib::language",
+    "count": 6
+   },
+   {
+    "from": "lib::ast::support",
+    "to": "lib::syntax_kinds",
+    "count": 2
+   },
+   {
+    "from": "lib::event",
+    "to": "lib::ast",
+    "count": 1
+   },
+   {
+    "from": "lib::event",
+    "to": "lib::generated::nodes",
+    "count": 3
+   },
+   {
+    "from": "lib::event",
+    "to": "lib::language",
+    "count": 8
+   },
+   {
+    "from": "lib::event",
+    "to": "lib::lex",
+    "count": 8
+   },
+   {
+    "from": "lib::event",
+    "to": "lib::syntax_error",
+    "count": 11
+   },
+   {
+    "from": "lib::event",
+    "to": "lib::syntax_kinds",
+    "count": 4
+   },
+   {
+    "from": "lib::generated::nodes",
+    "to": "lib::ast",
+    "count": 153
+   },
+   {
+    "from": "lib::generated::nodes",
+    "to": "lib::ast::support",
+    "count": 149
+   },
+   {
+    "from": "lib::generated::nodes",
+    "to": "lib::language",
+    "count": 279
+   },
+   {
+    "from": "lib::generated::nodes",
+    "to": "lib::syntax_kinds",
+    "count": 423
+   },
+   {
+    "from": "lib::grammar",
+    "to": "lib::ast",
+    "count": 1
+   },
+   {
+    "from": "lib::grammar",
+    "to": "lib::generated::nodes",
+    "count": 29
+   },
+   {
+    "from": "lib::grammar",
+    "to": "lib::parser",
+    "count": 341
+   },
+   {
+    "from": "lib::grammar",
+    "to": "lib::precedence",
+    "count": 2
+   },
+   {
+    "from": "lib::grammar",
+    "to": "lib::syntax_error",
+    "count": 5
+   },
+   {
+    "from": "lib::grammar",
+    "to": "lib::syntax_kinds",
+    "count": 175
+   },
+   {
+    "from": "lib::grammar",
+    "to": "lib::token_set",
+    "count": 19
+   },
+   {
+    "from": "lib::language",
+    "to": "lib::syntax_kinds",
+    "count": 7
+   },
+   {
+    "from": "lib::lex",
+    "to": "lib::syntax_kinds",
+    "count": 4
+   },
+   {
+    "from": "lib::parser",
+    "to": "lib::event",
+    "count": 32
+   },
+   {
+    "from": "lib::parser",
+    "to": "lib::syntax_error",
+    "count": 40
+   },
+   {
+    "from": "lib::parser",
+    "to": "lib::syntax_kinds",
+    "count": 29
+   },
+   {
+    "from": "lib::parser",
+    "to": "lib::token_set",
+    "count": 15
+   },
+   {
+    "from": "lib::precedence",
+    "to": "lib::generated::nodes",
+    "count": 30
+   },
+   {
+    "from": "lib::syntax_error",
+    "to": "lib::syntax_kinds",
+    "count": 2
+   },
+   {
+    "from": "lib::syntax_error",
+    "to": "lib::token_set",
+    "count": 2
+   },
+   {
+    "from": "lib::token_set",
+    "to": "lib::syntax_kinds",
+    "count": 14
+   }
+  ],
+  "scc": []
+ },
+ "scc_sizes": {
+  "modules": [],
+  "things": [
+   54,
+   18,
+   3
+  ],
+  "types_struct": [],
+  "types_full": [
+   54,
+   3
+  ],
+  "calls": [
+   18
+  ],
+  "calls_dyn": [
+   18
+  ]
+ }
+}

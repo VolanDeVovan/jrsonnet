@@ -1,0 +1,14 @@
+error[module-cycle]: 2 modules in `v8a` use each other in a circle
+  --> src/a.rs:1:1
+  = note: members: a, b
+  = note: src/a.rs:1:1: `a` uses `b` by 1 item: step
+  = note: src/b.rs:2:1: `b` uses `a` by 1 item: helper
+    ┌─▶ a
+    │     ┃ a.rs:1  run uses step
+    │     ▼
+    │   b
+    │     │ b.rs:2  other uses helper
+    └─────┘
+
+deslop-please: 1 error, well done!
+exit=1

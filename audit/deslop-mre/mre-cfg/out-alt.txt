@@ -1,0 +1,50 @@
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  --> src/g1_backend/alt.rs:2:1
+  = note: members: g1_backend, g1_user
+  = note: src/g1_backend/alt.rs:2:1: `g1_backend` uses `g1_user` by 1 item: Anchor
+  = note: src/g1_user.rs:2:1: `g1_user` uses `g1_backend` by 1 item: Alt
+    ┌─▶ g1_backend
+    │     ┃ g1_backend/alt.rs:2  back uses Anchor
+    │     ▼
+    │   g1_user
+    │     │ g1_user.rs:2         f uses Alt
+    └─────┘
+
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  --> src/g3_a.rs:3:1
+  = note: members: g3_a, g3_b
+  = note: src/g3_a.rs:3:1: `g3_a` uses `g3_b` by 1 item: f
+  = note: src/g3_b.rs:2:1: `g3_b` uses `g3_a` by 1 item: Anchor
+    ┌─▶ g3_a
+    │     ┃ g3_a.rs:3  helper uses f
+    │     ▼
+    │   g3_b
+    │     │ g3_b.rs:2  back uses Anchor
+    └─────┘
+
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  --> src/g5_alt.rs:2:1
+  = note: members: g5_impl, g5_user
+  = note: src/g5_alt.rs:2:1: `g5_impl` uses `g5_user` by 1 item: Anchor
+  = note: src/g5_user.rs:2:1: `g5_user` uses `g5_impl` by 1 item: Impl
+    ┌─▶ g5_impl
+    │     ┃ g5_alt.rs:2   back uses Anchor
+    │     ▼
+    │   g5_user
+    │     │ g5_user.rs:2  f uses Impl
+    └─────┘
+
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  --> src/g6_a.rs:3:1
+  = note: members: g6_a, g6_b
+  = note: src/g6_a.rs:3:1: `g6_a` uses `g6_b` by 1 item: f
+  = note: src/g6_b.rs:2:1: `g6_b` uses `g6_a` by 1 item: Anchor
+    ┌─▶ g6_a
+    │     ┃ g6_a.rs:3  f uses f
+    │     ▼
+    │   g6_b
+    │     │ g6_b.rs:2  back uses Anchor
+    └─────┘
+
+deslop-please: 4 errors, well done!
+exit=1

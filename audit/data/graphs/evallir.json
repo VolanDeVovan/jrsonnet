@@ -1,0 +1,1357 @@
+{
+ "module_siblings": {
+  "lib": {
+   "edges": {
+    "lib::analyze -> lib::error": 4,
+    "lib::analyze -> lib::function": 2,
+    "lib::analyze -> lib::gc": 2,
+    "lib::analyze -> lib::lir": 362,
+    "lib::analyze -> lib::obj": 15,
+    "lib::arr -> lib::ctx": 3,
+    "lib::arr -> lib::error": 37,
+    "lib::arr -> lib::evaluate": 2,
+    "lib::arr -> lib::function": 21,
+    "lib::arr -> lib::lir": 14,
+    "lib::arr -> lib::obj": 20,
+    "lib::arr -> lib::typed": 3,
+    "lib::arr -> lib::val": 81,
+    "lib::async_import -> lib::error": 8,
+    "lib::async_import -> lib::import": 15,
+    "lib::ctx -> lib::error": 6,
+    "lib::ctx -> lib::lir": 47,
+    "lib::ctx -> lib::obj": 11,
+    "lib::ctx -> lib::val": 11,
+    "lib::error -> lib::analyze": 3,
+    "lib::error -> lib::function": 2,
+    "lib::error -> lib::import": 3,
+    "lib::error -> lib::lir": 3,
+    "lib::error -> lib::obj": 3,
+    "lib::error -> lib::stdlib": 2,
+    "lib::error -> lib::typed": 2,
+    "lib::evaluate -> lib::arr": 44,
+    "lib::evaluate -> lib::ctx": 47,
+    "lib::evaluate -> lib::error": 151,
+    "lib::evaluate -> lib::function": 46,
+    "lib::evaluate -> lib::lir": 461,
+    "lib::evaluate -> lib::obj": 83,
+    "lib::evaluate -> lib::stdlib": 2,
+    "lib::evaluate -> lib::typed": 6,
+    "lib::evaluate -> lib::val": 343,
+    "lib::function -> lib::arr": 2,
+    "lib::function -> lib::ctx": 6,
+    "lib::function -> lib::error": 29,
+    "lib::function -> lib::evaluate": 15,
+    "lib::function -> lib::lir": 67,
+    "lib::function -> lib::owned": 6,
+    "lib::function -> lib::typed": 3,
+    "lib::function -> lib::val": 19,
+    "lib::import -> lib::error": 28,
+    "lib::integrations -> lib::arr": 12,
+    "lib::integrations -> lib::error": 77,
+    "lib::integrations -> lib::obj": 39,
+    "lib::integrations -> lib::val": 128,
+    "lib::lir -> lib::obj": 2,
+    "lib::manifest -> lib::arr": 6,
+    "lib::manifest -> lib::error": 24,
+    "lib::manifest -> lib::evaluate": 3,
+    "lib::manifest -> lib::obj": 5,
+    "lib::manifest -> lib::val": 52,
+    "lib::obj -> lib::arr": 17,
+    "lib::obj -> lib::ctx": 2,
+    "lib::obj -> lib::error": 50,
+    "lib::obj -> lib::evaluate": 2,
+    "lib::obj -> lib::function": 5,
+    "lib::obj -> lib::gc": 3,
+    "lib::obj -> lib::lir": 4,
+    "lib::obj -> lib::val": 37,
+    "lib::owned -> lib::arr": 20,
+    "lib::owned -> lib::error": 31,
+    "lib::owned -> lib::function": 35,
+    "lib::owned -> lib::import": 3,
+    "lib::owned -> lib::integrations": 5,
+    "lib::owned -> lib::manifest": 2,
+    "lib::owned -> lib::obj": 36,
+    "lib::owned -> lib::tla": 5,
+    "lib::owned -> lib::typed": 6,
+    "lib::owned -> lib::val": 42,
+    "lib::stack -> lib::error": 7,
+    "lib::stdlib -> lib::arr": 3,
+    "lib::stdlib -> lib::error": 31,
+    "lib::stdlib -> lib::function": 3,
+    "lib::stdlib -> lib::obj": 5,
+    "lib::stdlib -> lib::typed": 11,
+    "lib::stdlib -> lib::val": 30,
+    "lib::tla -> lib::error": 4,
+    "lib::tla -> lib::evaluate": 2,
+    "lib::tla -> lib::function": 5,
+    "lib::tla -> lib::owned": 4,
+    "lib::tla -> lib::val": 16,
+    "lib::trace -> lib::analyze": 19,
+    "lib::trace -> lib::error": 46,
+    "lib::trace -> lib::import": 5,
+    "lib::typed -> lib::arr": 22,
+    "lib::typed -> lib::error": 100,
+    "lib::typed -> lib::function": 4,
+    "lib::typed -> lib::obj": 25,
+    "lib::typed -> lib::val": 188,
+    "lib::val -> lib::arr": 21,
+    "lib::val -> lib::ctx": 2,
+    "lib::val -> lib::error": 34,
+    "lib::val -> lib::evaluate": 4,
+    "lib::val -> lib::function": 19,
+    "lib::val -> lib::lir": 11,
+    "lib::val -> lib::manifest": 6,
+    "lib::val -> lib::obj": 18,
+    "lib::val -> lib::typed": 2
+   },
+   "scc": [
+    [
+     "lib::analyze",
+     "lib::arr",
+     "lib::ctx",
+     "lib::error",
+     "lib::evaluate",
+     "lib::function",
+     "lib::import",
+     "lib::integrations",
+     "lib::lir",
+     "lib::manifest",
+     "lib::obj",
+     "lib::owned",
+     "lib::stdlib",
+     "lib::tla",
+     "lib::typed",
+     "lib::val"
+    ]
+   ]
+  },
+  "lib::evaluate": {
+   "edges": {
+    "lib::evaluate::compspec -> lib::evaluate::destructure": 8
+   },
+   "scc": []
+  },
+  "lib::function": {
+   "edges": {
+    "lib::function::native -> lib::function::prepared": 1
+   },
+   "scc": []
+  },
+  "lib::obj": {
+   "edges": {
+    "lib::obj::oop -> lib::obj::ordering": 8,
+    "lib::obj::static_shape -> lib::obj::ordering": 8
+   },
+   "scc": []
+  }
+ },
+ "modules": {
+  "edges": [
+   {
+    "from": "lib",
+    "to": "lib::analyze",
+    "count": 13
+   },
+   {
+    "from": "lib",
+    "to": "lib::ctx",
+    "count": 15
+   },
+   {
+    "from": "lib",
+    "to": "lib::error",
+    "count": 54
+   },
+   {
+    "from": "lib",
+    "to": "lib::evaluate",
+    "count": 4
+   },
+   {
+    "from": "lib",
+    "to": "lib::function",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::gc",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::import",
+    "count": 14
+   },
+   {
+    "from": "lib",
+    "to": "lib::integrations::serde",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::lir",
+    "count": 17
+   },
+   {
+    "from": "lib",
+    "to": "lib::owned",
+    "count": 9
+   },
+   {
+    "from": "lib",
+    "to": "lib::stack",
+    "count": 3
+   },
+   {
+    "from": "lib",
+    "to": "lib::tla",
+    "count": 1
+   },
+   {
+    "from": "lib",
+    "to": "lib::val",
+    "count": 15
+   },
+   {
+    "from": "lib::analyze",
+    "to": "lib::error",
+    "count": 4
+   },
+   {
+    "from": "lib::analyze",
+    "to": "lib::gc",
+    "count": 2
+   },
+   {
+    "from": "lib::analyze",
+    "to": "lib::lir",
+    "count": 362
+   },
+   {
+    "from": "lib::analyze",
+    "to": "lib::obj",
+    "count": 3
+   },
+   {
+    "from": "lib::analyze",
+    "to": "lib::obj::ordering",
+    "count": 3
+   },
+   {
+    "from": "lib::analyze",
+    "to": "lib::obj::static_shape",
+    "count": 9
+   },
+   {
+    "from": "lib::analyze::names",
+    "to": "lib::function::builtin",
+    "count": 2
+   },
+   {
+    "from": "lib::arr",
+    "to": "lib::arr::spec",
+    "count": 33
+   },
+   {
+    "from": "lib::arr",
+    "to": "lib::error",
+    "count": 5
+   },
+   {
+    "from": "lib::arr",
+    "to": "lib::function::native",
+    "count": 3
+   },
+   {
+    "from": "lib::arr",
+    "to": "lib::function::native::native_macro",
+    "count": 4
+   },
+   {
+    "from": "lib::arr",
+    "to": "lib::lir",
+    "count": 2
+   },
+   {
+    "from": "lib::arr",
+    "to": "lib::typed::conversions",
+    "count": 3
+   },
+   {
+    "from": "lib::arr",
+    "to": "lib::val",
+    "count": 12
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::arr",
+    "count": 64
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::ctx",
+    "count": 3
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::error",
+    "count": 32
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::evaluate",
+    "count": 2
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::function",
+    "count": 3
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::function::native",
+    "count": 2
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::function::native::native_macro",
+    "count": 1
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::function::prepared",
+    "count": 6
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::lir",
+    "count": 12
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::obj",
+    "count": 12
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::obj::oop",
+    "count": 8
+   },
+   {
+    "from": "lib::arr::spec",
+    "to": "lib::val",
+    "count": 69
+   },
+   {
+    "from": "lib::arr::spec::names",
+    "to": "lib::function::builtin",
+    "count": 2
+   },
+   {
+    "from": "lib::async_import",
+    "to": "lib",
+    "count": 11
+   },
+   {
+    "from": "lib::async_import",
+    "to": "lib::error",
+    "count": 8
+   },
+   {
+    "from": "lib::async_import",
+    "to": "lib::import",
+    "count": 15
+   },
+   {
+    "from": "lib::ctx",
+    "to": "lib::error",
+    "count": 6
+   },
+   {
+    "from": "lib::ctx",
+    "to": "lib::lir",
+    "count": 47
+   },
+   {
+    "from": "lib::ctx",
+    "to": "lib::obj",
+    "count": 11
+   },
+   {
+    "from": "lib::ctx",
+    "to": "lib::val",
+    "count": 11
+   },
+   {
+    "from": "lib::error",
+    "to": "lib::analyze",
+    "count": 3
+   },
+   {
+    "from": "lib::error",
+    "to": "lib::function",
+    "count": 2
+   },
+   {
+    "from": "lib::error",
+    "to": "lib::import",
+    "count": 3
+   },
+   {
+    "from": "lib::error",
+    "to": "lib::lir",
+    "count": 3
+   },
+   {
+    "from": "lib::error",
+    "to": "lib::obj",
+    "count": 3
+   },
+   {
+    "from": "lib::error",
+    "to": "lib::stdlib::format",
+    "count": 2
+   },
+   {
+    "from": "lib::error",
+    "to": "lib::typed",
+    "count": 2
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib",
+    "count": 14
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::arr",
+    "count": 11
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::ctx",
+    "count": 17
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::error",
+    "count": 80
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::evaluate::compspec",
+    "count": 4
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::evaluate::destructure",
+    "count": 14
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::evaluate::operator",
+    "count": 6
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::function",
+    "count": 39
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::function::prepared",
+    "count": 5
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::lir",
+    "count": 301
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::obj",
+    "count": 30
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::obj::oop",
+    "count": 18
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::obj::static_shape",
+    "count": 3
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::typed::conversions",
+    "count": 6
+   },
+   {
+    "from": "lib::evaluate",
+    "to": "lib::val",
+    "count": 103
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::arr",
+    "count": 13
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::ctx",
+    "count": 14
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::error",
+    "count": 23
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::evaluate",
+    "count": 16
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::evaluate::destructure",
+    "count": 8
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::lir",
+    "count": 108
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::obj",
+    "count": 3
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::obj::oop",
+    "count": 9
+   },
+   {
+    "from": "lib::evaluate::compspec",
+    "to": "lib::val",
+    "count": 27
+   },
+   {
+    "from": "lib::evaluate::destructure",
+    "to": "lib::arr",
+    "count": 11
+   },
+   {
+    "from": "lib::evaluate::destructure",
+    "to": "lib::ctx",
+    "count": 15
+   },
+   {
+    "from": "lib::evaluate::destructure",
+    "to": "lib::error",
+    "count": 11
+   },
+   {
+    "from": "lib::evaluate::destructure",
+    "to": "lib::evaluate",
+    "count": 3
+   },
+   {
+    "from": "lib::evaluate::destructure",
+    "to": "lib::lir",
+    "count": 46
+   },
+   {
+    "from": "lib::evaluate::destructure",
+    "to": "lib::obj",
+    "count": 10
+   },
+   {
+    "from": "lib::evaluate::destructure",
+    "to": "lib::obj::oop",
+    "count": 6
+   },
+   {
+    "from": "lib::evaluate::destructure",
+    "to": "lib::val",
+    "count": 25
+   },
+   {
+    "from": "lib::evaluate::names",
+    "to": "lib::function::builtin",
+    "count": 2
+   },
+   {
+    "from": "lib::evaluate::operator",
+    "to": "lib::arr",
+    "count": 9
+   },
+   {
+    "from": "lib::evaluate::operator",
+    "to": "lib::ctx",
+    "count": 1
+   },
+   {
+    "from": "lib::evaluate::operator",
+    "to": "lib::error",
+    "count": 37
+   },
+   {
+    "from": "lib::evaluate::operator",
+    "to": "lib::evaluate",
+    "count": 4
+   },
+   {
+    "from": "lib::evaluate::operator",
+    "to": "lib::lir",
+    "count": 6
+   },
+   {
+    "from": "lib::evaluate::operator",
+    "to": "lib::obj",
+    "count": 4
+   },
+   {
+    "from": "lib::evaluate::operator",
+    "to": "lib::stdlib",
+    "count": 2
+   },
+   {
+    "from": "lib::evaluate::operator",
+    "to": "lib::val",
+    "count": 188
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::arr",
+    "count": 2
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::ctx",
+    "count": 6
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::error",
+    "count": 8
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::evaluate",
+    "count": 10
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::evaluate::destructure",
+    "count": 5
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::function::builtin",
+    "count": 21
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::function::native",
+    "count": 1
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::function::prepared",
+    "count": 10
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::lir",
+    "count": 67
+   },
+   {
+    "from": "lib::function",
+    "to": "lib::val",
+    "count": 12
+   },
+   {
+    "from": "lib::function::builtin",
+    "to": "lib::error",
+    "count": 4
+   },
+   {
+    "from": "lib::function::builtin",
+    "to": "lib::function",
+    "count": 3
+   },
+   {
+    "from": "lib::function::builtin",
+    "to": "lib::owned",
+    "count": 6
+   },
+   {
+    "from": "lib::function::builtin",
+    "to": "lib::val",
+    "count": 4
+   },
+   {
+    "from": "lib::function::native",
+    "to": "lib::error",
+    "count": 1
+   },
+   {
+    "from": "lib::function::native",
+    "to": "lib::function",
+    "count": 3
+   },
+   {
+    "from": "lib::function::native",
+    "to": "lib::function::native::native_macro",
+    "count": 1
+   },
+   {
+    "from": "lib::function::native",
+    "to": "lib::function::prepared",
+    "count": 1
+   },
+   {
+    "from": "lib::function::native",
+    "to": "lib::typed::conversions",
+    "count": 3
+   },
+   {
+    "from": "lib::function::native",
+    "to": "lib::val",
+    "count": 1
+   },
+   {
+    "from": "lib::function::prepared",
+    "to": "lib::error",
+    "count": 16
+   },
+   {
+    "from": "lib::function::prepared",
+    "to": "lib::function",
+    "count": 10
+   },
+   {
+    "from": "lib::function::prepared",
+    "to": "lib::val",
+    "count": 2
+   },
+   {
+    "from": "lib::import",
+    "to": "lib::error",
+    "count": 28
+   },
+   {
+    "from": "lib::integrations::serde",
+    "to": "lib",
+    "count": 3
+   },
+   {
+    "from": "lib::integrations::serde",
+    "to": "lib::arr",
+    "count": 12
+   },
+   {
+    "from": "lib::integrations::serde",
+    "to": "lib::error",
+    "count": 77
+   },
+   {
+    "from": "lib::integrations::serde",
+    "to": "lib::obj",
+    "count": 16
+   },
+   {
+    "from": "lib::integrations::serde",
+    "to": "lib::obj::oop",
+    "count": 23
+   },
+   {
+    "from": "lib::integrations::serde",
+    "to": "lib::val",
+    "count": 128
+   },
+   {
+    "from": "lib::lir",
+    "to": "lib::obj::static_shape",
+    "count": 2
+   },
+   {
+    "from": "lib::manifest",
+    "to": "lib",
+    "count": 4
+   },
+   {
+    "from": "lib::manifest",
+    "to": "lib::arr",
+    "count": 6
+   },
+   {
+    "from": "lib::manifest",
+    "to": "lib::error",
+    "count": 24
+   },
+   {
+    "from": "lib::manifest",
+    "to": "lib::evaluate",
+    "count": 3
+   },
+   {
+    "from": "lib::manifest",
+    "to": "lib::obj",
+    "count": 5
+   },
+   {
+    "from": "lib::manifest",
+    "to": "lib::val",
+    "count": 52
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::arr",
+    "count": 11
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::arr::spec",
+    "count": 6
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::ctx",
+    "count": 2
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::error",
+    "count": 36
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::evaluate::operator",
+    "count": 2
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::obj::oop",
+    "count": 20
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::obj::ordering",
+    "count": 24
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::obj::static_shape",
+    "count": 4
+   },
+   {
+    "from": "lib::obj",
+    "to": "lib::val",
+    "count": 30
+   },
+   {
+    "from": "lib::obj::oop",
+    "to": "lib",
+    "count": 2
+   },
+   {
+    "from": "lib::obj::oop",
+    "to": "lib::error",
+    "count": 11
+   },
+   {
+    "from": "lib::obj::oop",
+    "to": "lib::function",
+    "count": 5
+   },
+   {
+    "from": "lib::obj::oop",
+    "to": "lib::gc",
+    "count": 3
+   },
+   {
+    "from": "lib::obj::oop",
+    "to": "lib::obj",
+    "count": 84
+   },
+   {
+    "from": "lib::obj::oop",
+    "to": "lib::obj::ordering",
+    "count": 8
+   },
+   {
+    "from": "lib::obj::oop",
+    "to": "lib::val",
+    "count": 7
+   },
+   {
+    "from": "lib::obj::static_shape",
+    "to": "lib::error",
+    "count": 3
+   },
+   {
+    "from": "lib::obj::static_shape",
+    "to": "lib::lir",
+    "count": 4
+   },
+   {
+    "from": "lib::obj::static_shape",
+    "to": "lib::obj",
+    "count": 49
+   },
+   {
+    "from": "lib::obj::static_shape",
+    "to": "lib::obj::ordering",
+    "count": 8
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib",
+    "count": 21
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::arr",
+    "count": 16
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::arr::spec",
+    "count": 4
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::error",
+    "count": 31
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::function",
+    "count": 21
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::function::builtin",
+    "count": 12
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::function::prepared",
+    "count": 2
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::import",
+    "count": 3
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::integrations::serde",
+    "count": 5
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::manifest",
+    "count": 2
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::obj",
+    "count": 29
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::obj::oop",
+    "count": 7
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::tla",
+    "count": 5
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::typed::conversions",
+    "count": 6
+   },
+   {
+    "from": "lib::owned",
+    "to": "lib::val",
+    "count": 42
+   },
+   {
+    "from": "lib::stack",
+    "to": "lib::error",
+    "count": 7
+   },
+   {
+    "from": "lib::stdlib",
+    "to": "lib",
+    "count": 2
+   },
+   {
+    "from": "lib::stdlib",
+    "to": "lib::arr",
+    "count": 3
+   },
+   {
+    "from": "lib::stdlib",
+    "to": "lib::error",
+    "count": 2
+   },
+   {
+    "from": "lib::stdlib",
+    "to": "lib::function",
+    "count": 3
+   },
+   {
+    "from": "lib::stdlib",
+    "to": "lib::stdlib::format",
+    "count": 5
+   },
+   {
+    "from": "lib::stdlib",
+    "to": "lib::val",
+    "count": 6
+   },
+   {
+    "from": "lib::stdlib::format",
+    "to": "lib::error",
+    "count": 28
+   },
+   {
+    "from": "lib::stdlib::format",
+    "to": "lib::obj",
+    "count": 5
+   },
+   {
+    "from": "lib::stdlib::format",
+    "to": "lib::typed::conversions",
+    "count": 11
+   },
+   {
+    "from": "lib::stdlib::format",
+    "to": "lib::val",
+    "count": 20
+   },
+   {
+    "from": "lib::stdlib::format::test_format",
+    "to": "lib::error",
+    "count": 1
+   },
+   {
+    "from": "lib::stdlib::format::test_format",
+    "to": "lib::stdlib::format",
+    "count": 2
+   },
+   {
+    "from": "lib::stdlib::format::test_format",
+    "to": "lib::val",
+    "count": 4
+   },
+   {
+    "from": "lib::stdlib::format::tests_key",
+    "to": "lib::stdlib::format",
+    "count": 6
+   },
+   {
+    "from": "lib::tla",
+    "to": "lib",
+    "count": 21
+   },
+   {
+    "from": "lib::tla",
+    "to": "lib::error",
+    "count": 4
+   },
+   {
+    "from": "lib::tla",
+    "to": "lib::evaluate",
+    "count": 2
+   },
+   {
+    "from": "lib::tla",
+    "to": "lib::function",
+    "count": 3
+   },
+   {
+    "from": "lib::tla",
+    "to": "lib::function::prepared",
+    "count": 2
+   },
+   {
+    "from": "lib::tla",
+    "to": "lib::owned",
+    "count": 4
+   },
+   {
+    "from": "lib::tla",
+    "to": "lib::val",
+    "count": 16
+   },
+   {
+    "from": "lib::trace",
+    "to": "lib::analyze",
+    "count": 19
+   },
+   {
+    "from": "lib::trace",
+    "to": "lib::error",
+    "count": 46
+   },
+   {
+    "from": "lib::trace",
+    "to": "lib::import",
+    "count": 5
+   },
+   {
+    "from": "lib::typed",
+    "to": "lib",
+    "count": 2
+   },
+   {
+    "from": "lib::typed",
+    "to": "lib::arr",
+    "count": 5
+   },
+   {
+    "from": "lib::typed",
+    "to": "lib::error",
+    "count": 24
+   },
+   {
+    "from": "lib::typed",
+    "to": "lib::obj",
+    "count": 3
+   },
+   {
+    "from": "lib::typed",
+    "to": "lib::val",
+    "count": 25
+   },
+   {
+    "from": "lib::typed::conversions",
+    "to": "lib::arr",
+    "count": 17
+   },
+   {
+    "from": "lib::typed::conversions",
+    "to": "lib::error",
+    "count": 73
+   },
+   {
+    "from": "lib::typed::conversions",
+    "to": "lib::function",
+    "count": 4
+   },
+   {
+    "from": "lib::typed::conversions",
+    "to": "lib::obj",
+    "count": 10
+   },
+   {
+    "from": "lib::typed::conversions",
+    "to": "lib::obj::oop",
+    "count": 10
+   },
+   {
+    "from": "lib::typed::conversions",
+    "to": "lib::typed",
+    "count": 20
+   },
+   {
+    "from": "lib::typed::conversions",
+    "to": "lib::val",
+    "count": 162
+   },
+   {
+    "from": "lib::typed::conversions::__typed_macro_prelude",
+    "to": "lib",
+    "count": 1
+   },
+   {
+    "from": "lib::typed::conversions::__typed_macro_prelude",
+    "to": "lib::error",
+    "count": 3
+   },
+   {
+    "from": "lib::typed::conversions::__typed_macro_prelude",
+    "to": "lib::obj",
+    "count": 1
+   },
+   {
+    "from": "lib::typed::conversions::__typed_macro_prelude",
+    "to": "lib::obj::oop",
+    "count": 1
+   },
+   {
+    "from": "lib::typed::conversions::__typed_macro_prelude",
+    "to": "lib::typed",
+    "count": 1
+   },
+   {
+    "from": "lib::typed::conversions::__typed_macro_prelude",
+    "to": "lib::typed::conversions",
+    "count": 5
+   },
+   {
+    "from": "lib::typed::conversions::__typed_macro_prelude",
+    "to": "lib::val",
+    "count": 1
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::arr",
+    "count": 20
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::arr::spec",
+    "count": 1
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::ctx",
+    "count": 2
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::error",
+    "count": 34
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::evaluate::operator",
+    "count": 4
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::function",
+    "count": 16
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::function::builtin",
+    "count": 3
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::lir",
+    "count": 11
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::manifest",
+    "count": 6
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::obj",
+    "count": 16
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::obj::oop",
+    "count": 1
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::obj::static_shape",
+    "count": 1
+   },
+   {
+    "from": "lib::val",
+    "to": "lib::typed::conversions",
+    "count": 2
+   }
+  ],
+  "scc": [
+   [
+    "lib",
+    "lib::analyze",
+    "lib::arr",
+    "lib::arr::spec",
+    "lib::ctx",
+    "lib::error",
+    "lib::evaluate",
+    "lib::evaluate::compspec",
+    "lib::evaluate::destructure",
+    "lib::evaluate::operator",
+    "lib::function",
+    "lib::function::builtin",
+    "lib::function::native",
+    "lib::function::prepared",
+    "lib::import",
+    "lib::integrations::serde",
+    "lib::lir",
+    "lib::manifest",
+    "lib::obj",
+    "lib::obj::oop",
+    "lib::obj::static_shape",
+    "lib::owned",
+    "lib::stack",
+    "lib::stdlib",
+    "lib::stdlib::format",
+    "lib::tla",
+    "lib::typed",
+    "lib::typed::conversions",
+    "lib::val"
+   ]
+  ]
+ },
+ "scc_sizes": {
+  "modules": [
+   29
+  ],
+  "things": [
+   194,
+   25,
+   13,
+   4,
+   3,
+   3,
+   2,
+   2
+  ],
+  "types_struct": [
+   13,
+   3,
+   2,
+   2
+  ],
+  "types_full": [
+   66,
+   23,
+   10,
+   4,
+   3,
+   2,
+   2
+  ],
+  "calls": [
+   29,
+   14,
+   3,
+   2,
+   2,
+   2
+  ],
+  "calls_dyn": [
+   117,
+   14,
+   6,
+   5,
+   3,
+   3,
+   3,
+   3,
+   2,
+   2,
+   2,
+   2
+  ]
+ }
+}

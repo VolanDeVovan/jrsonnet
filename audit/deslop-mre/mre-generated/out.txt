@@ -1,0 +1,14 @@
+error[module-cycle]: 2 modules in `generated` use each other in a circle
+  --> src/ast.rs:1:1
+  = note: members: ast, generated
+  = note: src/ast.rs:1:1: `ast` uses `generated` by 1 item: Kind
+  = note: src/generated/nodes.rs:8:1: `generated` uses `ast` by 1 item: AstNode
+    ┌─▶ ast
+    │     ┃ ast.rs:1              kind uses Kind
+    │     ▼
+    │   generated
+    │     │ generated/nodes.rs:8  uses AstNode
+    └─────┘
+
+deslop-please: 1 error, well done!
+exit=1

@@ -1,0 +1,89 @@
+error[module-cycle]: 2 modules in `macros` use each other in a circle
+  --> src/m00_control_a.rs:1:1
+  = note: members: m00_control_a, m00_control_b
+  = note: src/m00_control_a.rs:1:1: `m00_control_a` uses `m00_control_b` by 1 item: pong
+  = note: src/m00_control_b.rs:1:1: `m00_control_b` uses `m00_control_a` by 1 item: ping
+    ┌─▶ m00_control_a
+    │     ┃ m00_control_a.rs:1  ping uses pong
+    │     ▼
+    │   m00_control_b
+    │     │ m00_control_b.rs:1  pong uses ping
+    └─────┘
+
+error[module-cycle]: 2 modules in `macros` use each other in a circle
+  --> src/m02_macro_args_expr_a.rs:2:1
+  = note: members: m02_macro_args_expr_a, m02_macro_args_expr_b
+  = note: src/m02_macro_args_expr_a.rs:2:1: `m02_macro_args_expr_a` uses `m02_macro_args_expr_b` by 1 item: pong
+  = note: src/m02_macro_args_expr_b.rs:1:1: `m02_macro_args_expr_b` uses `m02_macro_args_expr_a` by 1 item: ping
+    ┌─▶ m02_macro_args_expr_a
+    │     ┃ m02_macro_args_expr_a.rs:2  ping uses pong
+    │     ▼
+    │   m02_macro_args_expr_b
+    │     │ m02_macro_args_expr_b.rs:1  pong uses ping
+    └─────┘
+
+error[module-cycle]: 2 modules in `macros` use each other in a circle
+  --> src/m03_macro_args_dsl_a.rs:2:1
+  = note: members: m03_macro_args_dsl_a, m03_macro_args_dsl_b
+  = note: src/m03_macro_args_dsl_a.rs:2:1: `m03_macro_args_dsl_a` uses `m03_macro_args_dsl_b` by 1 item: pong
+  = note: src/m03_macro_args_dsl_b.rs:1:1: `m03_macro_args_dsl_b` uses `m03_macro_args_dsl_a` by 1 item: ping
+    ┌─▶ m03_macro_args_dsl_a
+    │     ┃ m03_macro_args_dsl_a.rs:2  ping uses pong
+    │     ▼
+    │   m03_macro_args_dsl_b
+    │     │ m03_macro_args_dsl_b.rs:1  pong uses ping
+    └─────┘
+
+error[module-cycle]: 2 modules in `macros` use each other in a circle
+  --> src/m08_item_macro_args_a.rs:2:1
+  = note: members: m08_item_macro_args_a, m08_item_macro_args_b
+  = note: src/m08_item_macro_args_a.rs:2:1: `m08_item_macro_args_a` uses `m08_item_macro_args_b` by 1 item: B
+  = note: src/m08_item_macro_args_b.rs:2:1: `m08_item_macro_args_b` uses `m08_item_macro_args_a` by 1 item: Anchor
+    ┌─▶ m08_item_macro_args_a
+    │     ┃ m08_item_macro_args_a.rs:2  uses B
+    │     ▼
+    │   m08_item_macro_args_b
+    │     │ m08_item_macro_args_b.rs:2  back uses Anchor
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/m00_control_a.rs:1:1
+  = note: members: macros::m00_control_a::ping, macros::m00_control_b::pong
+  = note: written in: macros::m00_control_a, macros::m00_control_b
+  = note: src/m00_control_a.rs:1:1: `macros::m00_control_a::ping` knows `macros::m00_control_b::pong` by 1 item: pong
+  = note: src/m00_control_b.rs:1:1: `macros::m00_control_b::pong` knows `macros::m00_control_a::ping` by 1 item: ping
+    ┌─▶ macros::m00_control_a::ping
+    │     ┃ m00_control_a.rs:1  ping uses pong
+    │     ▼
+    │   macros::m00_control_b::pong
+    │     │ m00_control_b.rs:1  pong uses ping
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/m02_macro_args_expr_a.rs:2:1
+  = note: members: macros::m02_macro_args_expr_a::ping, macros::m02_macro_args_expr_b::pong
+  = note: written in: macros::m02_macro_args_expr_a, macros::m02_macro_args_expr_b
+  = note: src/m02_macro_args_expr_a.rs:2:1: `macros::m02_macro_args_expr_a::ping` knows `macros::m02_macro_args_expr_b::pong` by 1 item: pong
+  = note: src/m02_macro_args_expr_b.rs:1:1: `macros::m02_macro_args_expr_b::pong` knows `macros::m02_macro_args_expr_a::ping` by 1 item: ping
+    ┌─▶ macros::m02_macro_args_expr_a::ping
+    │     ┃ m02_macro_args_expr_a.rs:2  ping uses pong
+    │     ▼
+    │   macros::m02_macro_args_expr_b::pong
+    │     │ m02_macro_args_expr_b.rs:1  pong uses ping
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/m03_macro_args_dsl_a.rs:2:1
+  = note: members: macros::m03_macro_args_dsl_a::ping, macros::m03_macro_args_dsl_b::pong
+  = note: written in: macros::m03_macro_args_dsl_a, macros::m03_macro_args_dsl_b
+  = note: src/m03_macro_args_dsl_a.rs:2:1: `macros::m03_macro_args_dsl_a::ping` knows `macros::m03_macro_args_dsl_b::pong` by 1 item: pong
+  = note: src/m03_macro_args_dsl_b.rs:1:1: `macros::m03_macro_args_dsl_b::pong` knows `macros::m03_macro_args_dsl_a::ping` by 1 item: ping
+    ┌─▶ macros::m03_macro_args_dsl_a::ping
+    │     ┃ m03_macro_args_dsl_a.rs:2  ping uses pong
+    │     ▼
+    │   macros::m03_macro_args_dsl_b::pong
+    │     │ m03_macro_args_dsl_b.rs:1  pong uses ping
+    └─────┘
+
+deslop-please: 7 errors, well done!
+exit=1

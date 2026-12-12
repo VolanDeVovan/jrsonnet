@@ -1,0 +1,760 @@
+{
+ "module_siblings": {
+  "lib": {
+   "edges": {
+    "lib::backend -> lib::gcbox": 111,
+    "lib::backend -> lib::global": 1,
+    "lib::backend -> lib::heap": 48,
+    "lib::backend -> lib::trace": 14,
+    "lib::barrier -> lib::backend": 17,
+    "lib::barrier -> lib::heap": 1,
+    "lib::barrier -> lib::thread": 1,
+    "lib::barrier -> lib::trace": 8,
+    "lib::buffer -> lib::gcbox": 25,
+    "lib::buffer -> lib::heap": 3,
+    "lib::buffer -> lib::thread": 3,
+    "lib::buffer -> lib::trace": 3,
+    "lib::build -> lib::cells": 3,
+    "lib::build -> lib::root": 7,
+    "lib::build -> lib::scope": 4,
+    "lib::build -> lib::slice": 2,
+    "lib::build -> lib::trace": 4,
+    "lib::cells -> lib::barrier": 18,
+    "lib::cells -> lib::buffer": 10,
+    "lib::cells -> lib::gcbox": 4,
+    "lib::cells -> lib::root": 59,
+    "lib::cells -> lib::scope": 9,
+    "lib::cells -> lib::slice": 4,
+    "lib::cells -> lib::trace": 36,
+    "lib::gcbox -> lib::trace": 22,
+    "lib::global -> lib::gcbox": 8,
+    "lib::global -> lib::heap": 3,
+    "lib::global -> lib::scope": 18,
+    "lib::global -> lib::thread": 1,
+    "lib::heap -> lib::backend": 22,
+    "lib::heap -> lib::buffer": 3,
+    "lib::heap -> lib::gcbox": 20,
+    "lib::heap -> lib::global": 8,
+    "lib::heap -> lib::istr": 19,
+    "lib::heap -> lib::scope": 5,
+    "lib::heap -> lib::thread": 2,
+    "lib::istr -> lib::gcbox": 2,
+    "lib::istr -> lib::heap": 5,
+    "lib::istr -> lib::root": 4,
+    "lib::istr -> lib::scope": 2,
+    "lib::istr -> lib::thread": 5,
+    "lib::istr -> lib::trace": 13,
+    "lib::map -> lib::barrier": 5,
+    "lib::map -> lib::buffer": 11,
+    "lib::map -> lib::cells": 22,
+    "lib::map -> lib::gcbox": 3,
+    "lib::map -> lib::root": 63,
+    "lib::map -> lib::scope": 6,
+    "lib::map -> lib::trace": 31,
+    "lib::member -> lib::gcbox": 24,
+    "lib::member -> lib::scope": 14,
+    "lib::member -> lib::trace": 4,
+    "lib::proj -> lib::gcbox": 2,
+    "lib::proj -> lib::member": 9,
+    "lib::proj -> lib::root": 4,
+    "lib::proj -> lib::scope": 12,
+    "lib::proj -> lib::trace": 31,
+    "lib::root -> lib::gcbox": 18,
+    "lib::root -> lib::member": 15,
+    "lib::root -> lib::scope": 73,
+    "lib::root -> lib::trace": 11,
+    "lib::scope -> lib::build": 23,
+    "lib::scope -> lib::gcbox": 41,
+    "lib::scope -> lib::heap": 35,
+    "lib::scope -> lib::member": 3,
+    "lib::scope -> lib::root": 20,
+    "lib::scope -> lib::slots": 9,
+    "lib::scope -> lib::trace": 11,
+    "lib::slice -> lib::buffer": 10,
+    "lib::slice -> lib::gcbox": 3,
+    "lib::slice -> lib::root": 14,
+    "lib::slice -> lib::scope": 2,
+    "lib::slice -> lib::trace": 11,
+    "lib::slots -> lib::barrier": 6,
+    "lib::slots -> lib::cells": 3,
+    "lib::slots -> lib::gcbox": 40,
+    "lib::slots -> lib::root": 11,
+    "lib::slots -> lib::scope": 2,
+    "lib::slots -> lib::trace": 45,
+    "lib::thread -> lib::heap": 56,
+    "lib::thread -> lib::scope": 7,
+    "lib::trace -> lib::gcbox": 6,
+    "lib::trace -> lib::member": 9,
+    "lib::trace -> lib::root": 4,
+    "lib::trace -> lib::scope": 4
+   },
+   "scc": [
+    [
+     "lib::backend",
+     "lib::barrier",
+     "lib::buffer",
+     "lib::build",
+     "lib::cells",
+     "lib::gcbox",
+     "lib::global",
+     "lib::heap",
+     "lib::istr",
+     "lib::member",
+     "lib::root",
+     "lib::scope",
+     "lib::slice",
+     "lib::slots",
+     "lib::thread",
+     "lib::trace"
+    ]
+   ]
+  },
+  "lib::backend": {
+   "edges": {
+    "lib::backend::marksweep -> lib::backend::blocks": 170
+   },
+   "scc": []
+  }
+ },
+ "modules": {
+  "edges": [
+   {
+    "from": "lib",
+    "to": "lib::backend",
+    "count": 1
+   },
+   {
+    "from": "lib",
+    "to": "lib::build",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::cells",
+    "count": 5
+   },
+   {
+    "from": "lib",
+    "to": "lib::gcbox",
+    "count": 5
+   },
+   {
+    "from": "lib",
+    "to": "lib::global",
+    "count": 1
+   },
+   {
+    "from": "lib",
+    "to": "lib::heap",
+    "count": 4
+   },
+   {
+    "from": "lib",
+    "to": "lib::istr",
+    "count": 9
+   },
+   {
+    "from": "lib",
+    "to": "lib::map",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::member",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::proj",
+    "count": 2
+   },
+   {
+    "from": "lib",
+    "to": "lib::root",
+    "count": 4
+   },
+   {
+    "from": "lib",
+    "to": "lib::scope",
+    "count": 8
+   },
+   {
+    "from": "lib",
+    "to": "lib::slice",
+    "count": 1
+   },
+   {
+    "from": "lib",
+    "to": "lib::slots",
+    "count": 1
+   },
+   {
+    "from": "lib",
+    "to": "lib::thread",
+    "count": 8
+   },
+   {
+    "from": "lib",
+    "to": "lib::trace",
+    "count": 7
+   },
+   {
+    "from": "lib::backend",
+    "to": "lib::backend::marksweep",
+    "count": 2
+   },
+   {
+    "from": "lib::backend",
+    "to": "lib::gcbox",
+    "count": 8
+   },
+   {
+    "from": "lib::backend",
+    "to": "lib::heap",
+    "count": 13
+   },
+   {
+    "from": "lib::backend",
+    "to": "lib::trace",
+    "count": 3
+   },
+   {
+    "from": "lib::backend::blocks",
+    "to": "lib::gcbox",
+    "count": 16
+   },
+   {
+    "from": "lib::backend::marksweep",
+    "to": "lib::backend",
+    "count": 6
+   },
+   {
+    "from": "lib::backend::marksweep",
+    "to": "lib::backend::blocks",
+    "count": 170
+   },
+   {
+    "from": "lib::backend::marksweep",
+    "to": "lib::gcbox",
+    "count": 87
+   },
+   {
+    "from": "lib::backend::marksweep",
+    "to": "lib::global",
+    "count": 1
+   },
+   {
+    "from": "lib::backend::marksweep",
+    "to": "lib::heap",
+    "count": 35
+   },
+   {
+    "from": "lib::backend::marksweep",
+    "to": "lib::trace",
+    "count": 11
+   },
+   {
+    "from": "lib::barrier",
+    "to": "lib::backend",
+    "count": 8
+   },
+   {
+    "from": "lib::barrier",
+    "to": "lib::backend::marksweep",
+    "count": 9
+   },
+   {
+    "from": "lib::barrier",
+    "to": "lib::heap",
+    "count": 1
+   },
+   {
+    "from": "lib::barrier",
+    "to": "lib::thread",
+    "count": 1
+   },
+   {
+    "from": "lib::barrier",
+    "to": "lib::trace",
+    "count": 8
+   },
+   {
+    "from": "lib::buffer",
+    "to": "lib::gcbox",
+    "count": 25
+   },
+   {
+    "from": "lib::buffer",
+    "to": "lib::heap",
+    "count": 3
+   },
+   {
+    "from": "lib::buffer",
+    "to": "lib::thread",
+    "count": 3
+   },
+   {
+    "from": "lib::buffer",
+    "to": "lib::trace",
+    "count": 3
+   },
+   {
+    "from": "lib::build",
+    "to": "lib::cells",
+    "count": 3
+   },
+   {
+    "from": "lib::build",
+    "to": "lib::root",
+    "count": 7
+   },
+   {
+    "from": "lib::build",
+    "to": "lib::scope",
+    "count": 4
+   },
+   {
+    "from": "lib::build",
+    "to": "lib::slice",
+    "count": 2
+   },
+   {
+    "from": "lib::build",
+    "to": "lib::trace",
+    "count": 4
+   },
+   {
+    "from": "lib::build::__private",
+    "to": "lib::build",
+    "count": 7
+   },
+   {
+    "from": "lib::cells",
+    "to": "lib::barrier",
+    "count": 18
+   },
+   {
+    "from": "lib::cells",
+    "to": "lib::buffer",
+    "count": 10
+   },
+   {
+    "from": "lib::cells",
+    "to": "lib::gcbox",
+    "count": 4
+   },
+   {
+    "from": "lib::cells",
+    "to": "lib::root",
+    "count": 59
+   },
+   {
+    "from": "lib::cells",
+    "to": "lib::scope",
+    "count": 9
+   },
+   {
+    "from": "lib::cells",
+    "to": "lib::slice",
+    "count": 4
+   },
+   {
+    "from": "lib::cells",
+    "to": "lib::trace",
+    "count": 36
+   },
+   {
+    "from": "lib::gcbox",
+    "to": "lib::trace",
+    "count": 19
+   },
+   {
+    "from": "lib::gcbox::__private",
+    "to": "lib::gcbox",
+    "count": 19
+   },
+   {
+    "from": "lib::gcbox::__private",
+    "to": "lib::trace",
+    "count": 3
+   },
+   {
+    "from": "lib::global",
+    "to": "lib::gcbox",
+    "count": 8
+   },
+   {
+    "from": "lib::global",
+    "to": "lib::heap",
+    "count": 3
+   },
+   {
+    "from": "lib::global",
+    "to": "lib::scope",
+    "count": 18
+   },
+   {
+    "from": "lib::global",
+    "to": "lib::thread",
+    "count": 1
+   },
+   {
+    "from": "lib::heap",
+    "to": "lib::backend",
+    "count": 3
+   },
+   {
+    "from": "lib::heap",
+    "to": "lib::backend::marksweep",
+    "count": 19
+   },
+   {
+    "from": "lib::heap",
+    "to": "lib::buffer",
+    "count": 3
+   },
+   {
+    "from": "lib::heap",
+    "to": "lib::gcbox",
+    "count": 20
+   },
+   {
+    "from": "lib::heap",
+    "to": "lib::global",
+    "count": 8
+   },
+   {
+    "from": "lib::heap",
+    "to": "lib::istr",
+    "count": 19
+   },
+   {
+    "from": "lib::heap",
+    "to": "lib::scope",
+    "count": 5
+   },
+   {
+    "from": "lib::heap",
+    "to": "lib::thread",
+    "count": 2
+   },
+   {
+    "from": "lib::istr",
+    "to": "lib::gcbox",
+    "count": 2
+   },
+   {
+    "from": "lib::istr",
+    "to": "lib::heap",
+    "count": 5
+   },
+   {
+    "from": "lib::istr",
+    "to": "lib::root",
+    "count": 4
+   },
+   {
+    "from": "lib::istr",
+    "to": "lib::scope",
+    "count": 2
+   },
+   {
+    "from": "lib::istr",
+    "to": "lib::thread",
+    "count": 5
+   },
+   {
+    "from": "lib::istr",
+    "to": "lib::trace",
+    "count": 13
+   },
+   {
+    "from": "lib::map",
+    "to": "lib::barrier",
+    "count": 5
+   },
+   {
+    "from": "lib::map",
+    "to": "lib::buffer",
+    "count": 11
+   },
+   {
+    "from": "lib::map",
+    "to": "lib::cells",
+    "count": 22
+   },
+   {
+    "from": "lib::map",
+    "to": "lib::gcbox",
+    "count": 3
+   },
+   {
+    "from": "lib::map",
+    "to": "lib::root",
+    "count": 63
+   },
+   {
+    "from": "lib::map",
+    "to": "lib::scope",
+    "count": 6
+   },
+   {
+    "from": "lib::map",
+    "to": "lib::trace",
+    "count": 31
+   },
+   {
+    "from": "lib::member",
+    "to": "lib::gcbox",
+    "count": 24
+   },
+   {
+    "from": "lib::member",
+    "to": "lib::scope",
+    "count": 14
+   },
+   {
+    "from": "lib::member",
+    "to": "lib::trace",
+    "count": 4
+   },
+   {
+    "from": "lib::proj",
+    "to": "lib::gcbox",
+    "count": 2
+   },
+   {
+    "from": "lib::proj",
+    "to": "lib::member",
+    "count": 9
+   },
+   {
+    "from": "lib::proj",
+    "to": "lib::root",
+    "count": 4
+   },
+   {
+    "from": "lib::proj",
+    "to": "lib::scope",
+    "count": 12
+   },
+   {
+    "from": "lib::proj",
+    "to": "lib::trace",
+    "count": 31
+   },
+   {
+    "from": "lib::root",
+    "to": "lib::gcbox",
+    "count": 18
+   },
+   {
+    "from": "lib::root",
+    "to": "lib::member",
+    "count": 15
+   },
+   {
+    "from": "lib::root",
+    "to": "lib::scope",
+    "count": 73
+   },
+   {
+    "from": "lib::root",
+    "to": "lib::trace",
+    "count": 11
+   },
+   {
+    "from": "lib::scope",
+    "to": "lib::build",
+    "count": 23
+   },
+   {
+    "from": "lib::scope",
+    "to": "lib::gcbox",
+    "count": 41
+   },
+   {
+    "from": "lib::scope",
+    "to": "lib::heap",
+    "count": 35
+   },
+   {
+    "from": "lib::scope",
+    "to": "lib::member",
+    "count": 3
+   },
+   {
+    "from": "lib::scope",
+    "to": "lib::root",
+    "count": 20
+   },
+   {
+    "from": "lib::scope",
+    "to": "lib::slots",
+    "count": 9
+   },
+   {
+    "from": "lib::scope",
+    "to": "lib::trace",
+    "count": 11
+   },
+   {
+    "from": "lib::slice",
+    "to": "lib::buffer",
+    "count": 10
+   },
+   {
+    "from": "lib::slice",
+    "to": "lib::gcbox",
+    "count": 3
+   },
+   {
+    "from": "lib::slice",
+    "to": "lib::root",
+    "count": 14
+   },
+   {
+    "from": "lib::slice",
+    "to": "lib::scope",
+    "count": 2
+   },
+   {
+    "from": "lib::slice",
+    "to": "lib::trace",
+    "count": 11
+   },
+   {
+    "from": "lib::slots",
+    "to": "lib::barrier",
+    "count": 6
+   },
+   {
+    "from": "lib::slots",
+    "to": "lib::cells",
+    "count": 3
+   },
+   {
+    "from": "lib::slots",
+    "to": "lib::gcbox",
+    "count": 40
+   },
+   {
+    "from": "lib::slots",
+    "to": "lib::root",
+    "count": 11
+   },
+   {
+    "from": "lib::slots",
+    "to": "lib::scope",
+    "count": 2
+   },
+   {
+    "from": "lib::slots",
+    "to": "lib::trace",
+    "count": 45
+   },
+   {
+    "from": "lib::thread",
+    "to": "lib::heap",
+    "count": 51
+   },
+   {
+    "from": "lib::thread",
+    "to": "lib::scope",
+    "count": 7
+   },
+   {
+    "from": "lib::thread::interop",
+    "to": "lib::heap",
+    "count": 5
+   },
+   {
+    "from": "lib::thread::interop",
+    "to": "lib::thread",
+    "count": 10
+   },
+   {
+    "from": "lib::trace",
+    "to": "lib::gcbox",
+    "count": 6
+   },
+   {
+    "from": "lib::trace",
+    "to": "lib::member",
+    "count": 9
+   },
+   {
+    "from": "lib::trace",
+    "to": "lib::root",
+    "count": 4
+   },
+   {
+    "from": "lib::trace",
+    "to": "lib::scope",
+    "count": 4
+   },
+   {
+    "from": "lib::trace",
+    "to": "lib::trace::sealed",
+    "count": 1
+   },
+   {
+    "from": "lib::trace::sealed",
+    "to": "lib::trace",
+    "count": 1
+   }
+  ],
+  "scc": [
+   [
+    "lib::backend",
+    "lib::backend::blocks",
+    "lib::backend::marksweep",
+    "lib::barrier",
+    "lib::buffer",
+    "lib::build",
+    "lib::cells",
+    "lib::gcbox",
+    "lib::global",
+    "lib::heap",
+    "lib::istr",
+    "lib::member",
+    "lib::root",
+    "lib::scope",
+    "lib::slice",
+    "lib::slots",
+    "lib::thread",
+    "lib::trace",
+    "lib::trace::sealed"
+   ]
+  ]
+ },
+ "scc_sizes": {
+  "modules": [
+   19
+  ],
+  "things": [
+   71,
+   6,
+   2,
+   2
+  ],
+  "types_struct": [
+   7
+  ],
+  "types_full": [
+   35,
+   4,
+   2
+  ],
+  "calls": [
+   2
+  ],
+  "calls_dyn": [
+   17,
+   16,
+   15,
+   9,
+   2
+  ]
+ }
+}

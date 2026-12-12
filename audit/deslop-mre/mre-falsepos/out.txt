@@ -1,0 +1,120 @@
+error[module-cycle]: 2 modules in `falsepos` use each other in a circle
+  --> src/f06_a.rs:3:1
+  = note: members: f06_a, f06_fmt
+  = note: src/f06_a.rs:3:1: `f06_a` uses `f06_fmt` by 1 item: render
+  = note: src/f06_fmt.rs:1:1: `f06_fmt` uses `f06_a` by 2 items: A, A::0
+    ┌─▶ f06_a
+    │     ┃ f06_a.rs:3    <A as Display>::fmt uses render
+    │     ▼
+    │   f06_fmt
+    │     │ f06_fmt.rs:1  render uses A::{self, 0}
+    └─────┘
+
+error[module-cycle]: 2 modules in `falsepos` use each other in a circle
+  --> src/f08_a.rs:2:1
+  = note: members: f08_a, f08_b
+  = note: src/f08_a.rs:2:1: `f08_a` uses `f08_b` by 1 item: LIMIT
+  = note: src/f08_b.rs:2:1: `f08_b` uses `f08_a` by 1 item: Anchor
+    ┌─▶ f08_a
+    │     ┃ f08_a.rs:2  f uses LIMIT
+    │     ▼
+    │   f08_b
+    │     │ f08_b.rs:2  back uses Anchor
+    └─────┘
+
+error[tangle]: 8 things know each other in a circle, all in `falsepos::f01_ast8`
+  --> src/f01_ast8.rs:2:1
+  = note: members: falsepos::f01_ast8::Bin, falsepos::f01_ast8::Call, falsepos::f01_ast8::Expr, falsepos::f01_ast8::Idx, falsepos::f01_ast8::If, falsepos::f01_ast8::Lam, falsepos::f01_ast8::Let, +1 more
+  = note: src/f01_ast8.rs:2:1: `falsepos::f01_ast8::Bin` knows `falsepos::f01_ast8::Expr` by 1 item: Expr
+  = note: src/f01_ast8.rs:4:1: `falsepos::f01_ast8::Call` knows `falsepos::f01_ast8::Expr` by 1 item: Expr
+  = note: src/f01_ast8.rs:1:1: `falsepos::f01_ast8::Expr` knows `falsepos::f01_ast8::Bin` by 1 item: Bin
+  = note: src/f01_ast8.rs:1:1: `falsepos::f01_ast8::Expr` knows `falsepos::f01_ast8::Call` by 1 item: Call
+  = note: src/f01_ast8.rs:1:1: `falsepos::f01_ast8::Expr` knows `falsepos::f01_ast8::Idx` by 1 item: Idx
+  = note: src/f01_ast8.rs:1:1: `falsepos::f01_ast8::Expr` knows `falsepos::f01_ast8::If` by 1 item: If
+  = note: src/f01_ast8.rs:1:1: `falsepos::f01_ast8::Expr` knows `falsepos::f01_ast8::Lam` by 1 item: Lam
+  = note: and 7 more ties
+    ┌─▶ falsepos::f01_ast8::Bin
+    │     ┃ f01_ast8.rs:2  Bin::inner uses Expr
+    │     ▼
+    │   falsepos::f01_ast8::Expr
+    │     │ f01_ast8.rs:1  0 uses Bin
+    └─────┘
+    not drawn: 6 more things, 12 more ties
+
+error[tangle]: 8 things know each other in a circle, all in `falsepos::f03_descent8`
+  --> src/f03_descent8.rs:8:1
+  = note: members: falsepos::f03_descent8::parse_block, falsepos::f03_descent8::parse_call, falsepos::f03_descent8::parse_expr, falsepos::f03_descent8::parse_factor, falsepos::f03_descent8::parse_index, falsepos::f03_descent8::parse_primary, falsepos::f03_descent8::parse_term, +1 more
+  = note: src/f03_descent8.rs:8:1: `falsepos::f03_descent8::parse_block` knows `falsepos::f03_descent8::parse_expr` by 1 item: parse_expr
+  = note: src/f03_descent8.rs:5:1: `falsepos::f03_descent8::parse_call` knows `falsepos::f03_descent8::parse_index` by 1 item: parse_index
+  = note: src/f03_descent8.rs:1:1: `falsepos::f03_descent8::parse_expr` knows `falsepos::f03_descent8::parse_term` by 1 item: parse_term
+  = note: src/f03_descent8.rs:3:1: `falsepos::f03_descent8::parse_factor` knows `falsepos::f03_descent8::parse_unary` by 1 item: parse_unary
+  = note: src/f03_descent8.rs:6:1: `falsepos::f03_descent8::parse_index` knows `falsepos::f03_descent8::parse_primary` by 1 item: parse_primary
+  = note: src/f03_descent8.rs:7:1: `falsepos::f03_descent8::parse_primary` knows `falsepos::f03_descent8::parse_block` by 1 item: parse_block
+  = note: src/f03_descent8.rs:2:1: `falsepos::f03_descent8::parse_term` knows `falsepos::f03_descent8::parse_factor` by 1 item: parse_factor
+  = note: and 1 more tie
+    ┌─▶ falsepos::f03_descent8::parse_block
+    │     ┃ f03_descent8.rs:8  parse_block uses parse_expr
+    │     ▼
+    │   falsepos::f03_descent8::parse_expr
+    │     │ f03_descent8.rs:1  parse_expr uses parse_term
+    │     ▼
+    │   falsepos::f03_descent8::parse_term
+    │     │ f03_descent8.rs:2  parse_term uses parse_factor
+    │     ▼
+    │   falsepos::f03_descent8::parse_factor
+    │     │ f03_descent8.rs:3  parse_factor uses parse_unary
+    │     ▼
+    │   falsepos::f03_descent8::parse_unary
+    │     │ f03_descent8.rs:4  parse_unary uses parse_call
+    │     ▼
+    │   falsepos::f03_descent8::parse_call
+    │     │ f03_descent8.rs:5  parse_call uses parse_index
+    │     ▼
+    │   falsepos::f03_descent8::parse_index
+    │     │ f03_descent8.rs:6  parse_index uses parse_primary
+    │     ▼
+    │   falsepos::f03_descent8::parse_primary
+    │     │ f03_descent8.rs:7  parse_primary uses parse_block
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/f05_a.rs:2:1
+  = note: members: falsepos::f05_a::A, falsepos::f05_b::B
+  = note: written in: falsepos::f05_a, falsepos::f05_b
+  = note: src/f05_a.rs:2:1: `falsepos::f05_a::A` knows `falsepos::f05_b::B` by 1 item: B
+  = note: src/f05_a.rs:3:1: `falsepos::f05_b::B` knows `falsepos::f05_a::A` by 1 item: A
+    ┌─▶ falsepos::f05_a::A
+    │     ┃ f05_a.rs:2  A::cached uses B
+    │     ▼
+    │   falsepos::f05_b::B
+    │     │ f05_a.rs:3  <B as From>::from uses A
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/f06_a.rs:3:1
+  = note: members: falsepos::f06_a::A, falsepos::f06_fmt::render
+  = note: written in: falsepos::f06_a, falsepos::f06_fmt
+  = note: src/f06_a.rs:3:1: `falsepos::f06_a::A` knows `falsepos::f06_fmt::render` by 1 item: render
+  = note: src/f06_fmt.rs:1:1: `falsepos::f06_fmt::render` knows `falsepos::f06_a::A` by 2 items: A, A::0
+    ┌─▶ falsepos::f06_a::A
+    │     ┃ f06_a.rs:3    <A as Display>::fmt uses render
+    │     ▼
+    │   falsepos::f06_fmt::render
+    │     │ f06_fmt.rs:1  render uses A::{self, 0}
+    └─────┘
+
+error[tangle]: 2 things know each other in a circle, across 3 modules
+  --> src/f13_conv.rs:3:1
+  = note: members: falsepos::f13_a::A, falsepos::f13_b::B
+  = note: written in: falsepos::f13_a, falsepos::f13_b, falsepos::f13_conv
+  = note: src/f13_conv.rs:3:1: `falsepos::f13_a::A` knows `falsepos::f13_b::B` by 2 items: B, B::0
+  = note: src/f13_conv.rs:2:1: `falsepos::f13_b::B` knows `falsepos::f13_a::A` by 2 items: A, A::0
+    ┌─▶ falsepos::f13_a::A
+    │     ┃ f13_conv.rs:3  <A as From>::from uses B::{self, 0}
+    │     ▼
+    │   falsepos::f13_b::B
+    │     │ f13_conv.rs:2  <B as From>::from uses A::{self, 0}
+    └─────┘
+
+deslop-please: 7 errors, well done!
+exit=1

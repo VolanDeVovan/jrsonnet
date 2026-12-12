@@ -1,0 +1,156 @@
+error[module-cycle]: 2 modules in `names_pairs` use each other in a circle
+  --> src/n00_control_a.rs:1:1
+  = note: members: n00_control_a, n00_control_b
+  = note: src/n00_control_a.rs:1:1: `n00_control_a` uses `n00_control_b` by 1 item: pong
+  = note: src/n00_control_b.rs:1:1: `n00_control_b` uses `n00_control_a` by 1 item: ping
+    ┌─▶ n00_control_a
+    │     ┃ n00_control_a.rs:1  ping uses pong
+    │     ▼
+    │   n00_control_b
+    │     │ n00_control_b.rs:1  pong uses ping
+    └─────┘
+
+error[module-cycle]: 2 modules in `names_pairs` use each other in a circle
+  --> src/n07_false_holder_peel_a.rs:1:1
+  = note: members: n07_false_holder_peel_a, n07_false_holder_peel_b
+  = note: src/n07_false_holder_peel_a.rs:1:1: `n07_false_holder_peel_a` uses `n07_false_holder_peel_b` by 1 item: B::len
+  = note: src/n07_false_holder_peel_b.rs:2:1: `n07_false_holder_peel_b` uses `n07_false_holder_peel_a` by 1 item: count
+    ┌─▶ n07_false_holder_peel_a
+    │     ┃ n07_false_holder_peel_a.rs:1  count uses B::len
+    │     ▼
+    │   n07_false_holder_peel_b
+    │     │ n07_false_holder_peel_b.rs:2  B::len uses count
+    └─────┘
+
+error[module-cycle]: 2 modules in `names_pairs` use each other in a circle
+  --> src/n08_false_shadow_a.rs:6:1
+  = note: members: n08_false_shadow_a, n08_false_shadow_b
+  = note: src/n08_false_shadow_a.rs:6:1: `n08_false_shadow_a` uses `n08_false_shadow_b` by 1 item: B::step
+  = note: src/n08_false_shadow_b.rs:2:1: `n08_false_shadow_b` uses `n08_false_shadow_a` by 1 item: ping
+    ┌─▶ n08_false_shadow_a
+    │     ┃ n08_false_shadow_a.rs:6  ping uses B::step
+    │     ▼
+    │   n08_false_shadow_b
+    │     │ n08_false_shadow_b.rs:2  B::step uses ping
+    └─────┘
+
+error[module-cycle]: 2 modules in `names_pairs` use each other in a circle
+  --> src/n09_impl_header_a.rs:2:1
+  = note: members: n09_impl_header_a, n09_impl_header_b
+  = note: src/n09_impl_header_a.rs:2:1: `n09_impl_header_a` uses `n09_impl_header_b` by 1 item: Tr
+  = note: src/n09_impl_header_b.rs:1:1: `n09_impl_header_b` uses `n09_impl_header_a` by 1 item: A
+    ┌─▶ n09_impl_header_a
+    │     ┃ n09_impl_header_a.rs:2  uses Tr
+    │     ▼
+    │   n09_impl_header_b
+    │     │ n09_impl_header_b.rs:1  uses A
+    └─────┘
+
+error[tangle]: 4 things know each other in a circle, across 3 modules
+  --> src/lib.rs:27:1
+  = note: members: names_pairs::Holder06, names_pairs::holder06, names_pairs::n06_struct_pattern_a::ping, names_pairs::n06_struct_pattern_b::B
+  = note: written in: names_pairs, names_pairs::n06_struct_pattern_a, names_pairs::n06_struct_pattern_b
+  = note: src/lib.rs:27:1: `names_pairs::Holder06` knows `names_pairs::n06_struct_pattern_b::B` by 1 item: B
+  = note: src/lib.rs:28:1: `names_pairs::holder06` knows `names_pairs::n06_struct_pattern_b::B` by 1 item: B
+  = note: src/n06_struct_pattern_a.rs:3:1: `names_pairs::n06_struct_pattern_a::ping` knows `names_pairs::Holder06` by 1 item: Holder06
+  = note: src/n06_struct_pattern_a.rs:3:1: `names_pairs::n06_struct_pattern_a::ping` knows `names_pairs::holder06` by 1 item: holder06
+  = note: src/n06_struct_pattern_b.rs:2:1: `names_pairs::n06_struct_pattern_b::B` knows `names_pairs::n06_struct_pattern_a::ping` by 1 item: ping
+  = note: src/lib.rs:28:1: `names_pairs::holder06` knows `names_pairs::Holder06` by 2 items: Holder06, Holder06::b
+    ┌─▶ names_pairs::Holder06
+    │     ┃ lib.rs:27                  Holder06::b uses B
+    │     ▼
+    │   names_pairs::n06_struct_pattern_b::B
+    │     │ n06_struct_pattern_b.rs:2  B::pong uses ping
+    │     ▼
+    │   names_pairs::n06_struct_pattern_a::ping
+    │     │ n06_struct_pattern_a.rs:3  ping uses Holder06
+    └─────┘
+    not drawn: 1 more thing, 3 more ties
+
+error[tangle]: 3 things know each other in a circle, across 3 modules
+  --> src/lib.rs:29:1
+  = note: members: names_pairs::map07, names_pairs::n07_false_holder_peel_a::count, names_pairs::n07_false_holder_peel_b::B
+  = note: written in: names_pairs, names_pairs::n07_false_holder_peel_a, names_pairs::n07_false_holder_peel_b
+  = note: src/lib.rs:29:1: `names_pairs::map07` knows `names_pairs::n07_false_holder_peel_b::B` by 1 item: B
+  = note: src/n07_false_holder_peel_a.rs:1:1: `names_pairs::n07_false_holder_peel_a::count` knows `names_pairs::map07` by 1 item: map07
+  = note: src/n07_false_holder_peel_a.rs:1:1: `names_pairs::n07_false_holder_peel_a::count` knows `names_pairs::n07_false_holder_peel_b::B` by 1 item: B::len
+  = note: src/n07_false_holder_peel_b.rs:2:1: `names_pairs::n07_false_holder_peel_b::B` knows `names_pairs::n07_false_holder_peel_a::count` by 1 item: count
+    ┌─▶ names_pairs::map07
+    │     ┃ lib.rs:29                     map07 uses B
+    │     ▼
+    │   names_pairs::n07_false_holder_peel_b::B
+    │     │ n07_false_holder_peel_b.rs:2  B::len uses count
+    │     ▼
+    │   names_pairs::n07_false_holder_peel_a::count
+    │     │ n07_false_holder_peel_a.rs:1  count uses map07
+    └─────┘
+    not drawn: 1 more tie
+
+error[tangle]: 3 things know each other in a circle, across 3 modules
+  --> src/lib.rs:26:1
+  = note: members: names_pairs::mk05, names_pairs::n05_identity_a::ping, names_pairs::n05_identity_b::B
+  = note: written in: names_pairs, names_pairs::n05_identity_a, names_pairs::n05_identity_b
+  = note: src/lib.rs:26:1: `names_pairs::mk05` knows `names_pairs::n05_identity_b::B` by 1 item: B
+  = note: src/n05_identity_a.rs:1:1: `names_pairs::n05_identity_a::ping` knows `names_pairs::mk05` by 1 item: mk05
+  = note: src/n05_identity_b.rs:2:1: `names_pairs::n05_identity_b::B` knows `names_pairs::n05_identity_a::ping` by 1 item: ping
+    ┌─▶ names_pairs::mk05
+    │     ┃ lib.rs:26            mk05 uses B
+    │     ▼
+    │   names_pairs::n05_identity_b::B
+    │     │ n05_identity_b.rs:2  B::pong uses ping
+    │     ▼
+    │   names_pairs::n05_identity_a::ping
+    │     │ n05_identity_a.rs:1  ping uses mk05
+    └─────┘
+
+error[tangle]: 3 things know each other in a circle, across 3 modules
+  --> src/lib.rs:30:1
+  = note: members: names_pairs::mk08, names_pairs::n08_false_shadow_a::ping, names_pairs::n08_false_shadow_b::B
+  = note: written in: names_pairs, names_pairs::n08_false_shadow_a, names_pairs::n08_false_shadow_b
+  = note: src/lib.rs:30:1: `names_pairs::mk08` knows `names_pairs::n08_false_shadow_b::B` by 1 item: B
+  = note: src/n08_false_shadow_a.rs:5:1: `names_pairs::n08_false_shadow_a::ping` knows `names_pairs::mk08` by 1 item: mk08
+  = note: src/n08_false_shadow_a.rs:6:1: `names_pairs::n08_false_shadow_a::ping` knows `names_pairs::n08_false_shadow_b::B` by 1 item: B::step
+  = note: src/n08_false_shadow_b.rs:2:1: `names_pairs::n08_false_shadow_b::B` knows `names_pairs::n08_false_shadow_a::ping` by 1 item: ping
+    ┌─▶ names_pairs::mk08
+    │     ┃ lib.rs:30                mk08 uses B
+    │     ▼
+    │   names_pairs::n08_false_shadow_b::B
+    │     │ n08_false_shadow_b.rs:2  B::step uses ping
+    │     ▼
+    │   names_pairs::n08_false_shadow_a::ping
+    │     │ n08_false_shadow_a.rs:5  ping uses mk08
+    └─────┘
+    not drawn: 1 more tie
+
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  --> src/n00_control_a.rs:1:1
+  = note: members: names_pairs::n00_control_a::ping, names_pairs::n00_control_b::pong
+  = note: written in: names_pairs::n00_control_a, names_pairs::n00_control_b
+  = note: src/n00_control_a.rs:1:1: `names_pairs::n00_control_a::ping` knows `names_pairs::n00_control_b::pong` by 1 item: pong
+  = note: src/n00_control_b.rs:1:1: `names_pairs::n00_control_b::pong` knows `names_pairs::n00_control_a::ping` by 1 item: ping
+    ┌─▶ names_pairs::n00_control_a::ping
+    │     ┃ n00_control_a.rs:1  ping uses pong
+    │     ▼
+    │   names_pairs::n00_control_b::pong
+    │     │ n00_control_b.rs:1  pong uses ping
+    └─────┘
+
+error[tangle]: 3 things know each other in a circle, across 3 modules
+  --> src/n01_closure_param_a.rs:1:1
+  = note: members: names_pairs::n01_closure_param_a::ping, names_pairs::n01_closure_param_b::B, names_pairs::with01
+  = note: written in: names_pairs, names_pairs::n01_closure_param_a, names_pairs::n01_closure_param_b
+  = note: src/n01_closure_param_a.rs:1:1: `names_pairs::n01_closure_param_a::ping` knows `names_pairs::with01` by 1 item: with01
+  = note: src/n01_closure_param_b.rs:2:1: `names_pairs::n01_closure_param_b::B` knows `names_pairs::n01_closure_param_a::ping` by 1 item: ping
+  = note: src/lib.rs:23:1: `names_pairs::with01` knows `names_pairs::n01_closure_param_b::B` by 1 item: B
+    ┌─▶ names_pairs::n01_closure_param_a::ping
+    │     ┃ n01_closure_param_a.rs:1  ping uses with01
+    │     ▼
+    │   names_pairs::with01
+    │     │ lib.rs:23                 with01 uses B
+    │     ▼
+    │   names_pairs::n01_closure_param_b::B
+    │     │ n01_closure_param_b.rs:2  B::pong uses ping
+    └─────┘
+
+deslop-please: 10 errors, well done!
+exit=1

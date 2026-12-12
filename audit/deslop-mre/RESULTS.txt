@@ -1,0 +1,198 @@
+######## mre-names
+deslop-please: ok
+######## mre-names-pairs
+error[module-cycle]: 2 modules in `names_pairs` use each other in a circle
+  = note: members: n00_control_a, n00_control_b
+error[module-cycle]: 2 modules in `names_pairs` use each other in a circle
+  = note: members: n07_false_holder_peel_a, n07_false_holder_peel_b
+error[module-cycle]: 2 modules in `names_pairs` use each other in a circle
+  = note: members: n08_false_shadow_a, n08_false_shadow_b
+error[module-cycle]: 2 modules in `names_pairs` use each other in a circle
+  = note: members: n09_impl_header_a, n09_impl_header_b
+error[tangle]: 4 things know each other in a circle, across 3 modules
+  = note: members: names_pairs::Holder06, names_pairs::holder06, names_pairs::n06_struct_pattern_a::ping, names_pairs::n06_struct_pattern_b::B
+  = note: written in: names_pairs, names_pairs::n06_struct_pattern_a, names_pairs::n06_struct_pattern_b
+error[tangle]: 3 things know each other in a circle, across 3 modules
+  = note: members: names_pairs::map07, names_pairs::n07_false_holder_peel_a::count, names_pairs::n07_false_holder_peel_b::B
+  = note: written in: names_pairs, names_pairs::n07_false_holder_peel_a, names_pairs::n07_false_holder_peel_b
+error[tangle]: 3 things know each other in a circle, across 3 modules
+  = note: members: names_pairs::mk05, names_pairs::n05_identity_a::ping, names_pairs::n05_identity_b::B
+  = note: written in: names_pairs, names_pairs::n05_identity_a, names_pairs::n05_identity_b
+error[tangle]: 3 things know each other in a circle, across 3 modules
+  = note: members: names_pairs::mk08, names_pairs::n08_false_shadow_a::ping, names_pairs::n08_false_shadow_b::B
+  = note: written in: names_pairs, names_pairs::n08_false_shadow_a, names_pairs::n08_false_shadow_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: names_pairs::n00_control_a::ping, names_pairs::n00_control_b::pong
+  = note: written in: names_pairs::n00_control_a, names_pairs::n00_control_b
+error[tangle]: 3 things know each other in a circle, across 3 modules
+  = note: members: names_pairs::n01_closure_param_a::ping, names_pairs::n01_closure_param_b::B, names_pairs::with01
+  = note: written in: names_pairs, names_pairs::n01_closure_param_a, names_pairs::n01_closure_param_b
+deslop-please: 10 errors, well done!
+######## mre-macros
+error[module-cycle]: 2 modules in `macros` use each other in a circle
+  = note: members: m00_control_a, m00_control_b
+error[module-cycle]: 2 modules in `macros` use each other in a circle
+  = note: members: m02_macro_args_expr_a, m02_macro_args_expr_b
+error[module-cycle]: 2 modules in `macros` use each other in a circle
+  = note: members: m03_macro_args_dsl_a, m03_macro_args_dsl_b
+error[module-cycle]: 2 modules in `macros` use each other in a circle
+  = note: members: m08_item_macro_args_a, m08_item_macro_args_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: macros::m00_control_a::ping, macros::m00_control_b::pong
+  = note: written in: macros::m00_control_a, macros::m00_control_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: macros::m02_macro_args_expr_a::ping, macros::m02_macro_args_expr_b::pong
+  = note: written in: macros::m02_macro_args_expr_a, macros::m02_macro_args_expr_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: macros::m03_macro_args_dsl_a::ping, macros::m03_macro_args_dsl_b::pong
+  = note: written in: macros::m03_macro_args_dsl_a, macros::m03_macro_args_dsl_b
+deslop-please: 7 errors, well done!
+######## mre-generated
+error[module-cycle]: 2 modules in `generated` use each other in a circle
+  = note: members: ast, generated
+######## mre-reexports
+error[module-cycle]: 2 modules in `reexp` use each other in a circle
+  = note: members: r01_def, r01_user
+error[module-cycle]: 2 modules in `reexp` use each other in a circle
+  = note: members: r03_a, r03_b
+error[module-cycle]: 3 modules in `reexp` use each other in a circle
+  = note: members: r05_a, r05_b, r05_h
+error[module-cycle]: 2 modules in `reexp` use each other in a circle
+  = note: members: r07_def, r07_user
+error[module-cycle]: 2 modules in `reexp` use each other in a circle
+  = note: members: r09_def, r09_user
+deslop-please: 5 errors, well done!
+######## mre-bypass
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  = note: members: y00_control_a, y00_control_b
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  = note: members: y05_ext_trait_concrete_a, y05_ext_trait_concrete_b
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  = note: members: y06_forwarder_a, y06_forwarder_b
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  = note: members: y07v_impl_at_home_a, y07v_impl_at_home_b
+error[module-cycle]: 2 modules in `bypass` use each other in a circle
+  = note: members: y08v_fields_a, y08v_fields_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: bypass::y00_control_a::ping, bypass::y00_control_b::pong
+  = note: written in: bypass::y00_control_a, bypass::y00_control_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: bypass::y05_ext_trait_concrete_a::Token, bypass::y05_ext_trait_concrete_a::ping
+  = note: written in: bypass::y05_ext_trait_concrete_a, bypass::y05_ext_trait_concrete_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: bypass::y07h_impl_elsewhere_a::A, bypass::y07h_impl_elsewhere_b::B
+  = note: written in: bypass::y07h_impl_elsewhere_a, bypass::y07h_impl_elsewhere_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: bypass::y07v_impl_at_home_a::A, bypass::y07v_impl_at_home_b::B
+  = note: written in: bypass::y07v_impl_at_home_a, bypass::y07v_impl_at_home_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: bypass::y08v_fields_a::A, bypass::y08v_fields_b::B
+  = note: written in: bypass::y08v_fields_a, bypass::y08v_fields_b
+deslop-please: 10 errors, well done!
+######## mre-bypass-crates
+deslop-please: ok
+######## mre-falsepos
+error[module-cycle]: 2 modules in `falsepos` use each other in a circle
+  = note: members: f06_a, f06_fmt
+error[module-cycle]: 2 modules in `falsepos` use each other in a circle
+  = note: members: f08_a, f08_b
+error[tangle]: 8 things know each other in a circle, all in `falsepos::f01_ast8`
+  = note: members: falsepos::f01_ast8::Bin, falsepos::f01_ast8::Call, falsepos::f01_ast8::Expr, falsepos::f01_ast8::Idx, falsepos::f01_ast8::If, falsepos::f01_ast8::Lam, falsepos::f01_ast8::Let, +1 more
+error[tangle]: 8 things know each other in a circle, all in `falsepos::f03_descent8`
+  = note: members: falsepos::f03_descent8::parse_block, falsepos::f03_descent8::parse_call, falsepos::f03_descent8::parse_expr, falsepos::f03_descent8::parse_factor, falsepos::f03_descent8::parse_index, falsepos::f03_descent8::parse_primary
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: falsepos::f05_a::A, falsepos::f05_b::B
+  = note: written in: falsepos::f05_a, falsepos::f05_b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: falsepos::f06_a::A, falsepos::f06_fmt::render
+  = note: written in: falsepos::f06_a, falsepos::f06_fmt
+error[tangle]: 2 things know each other in a circle, across 3 modules
+  = note: members: falsepos::f13_a::A, falsepos::f13_b::B
+  = note: written in: falsepos::f13_a, falsepos::f13_b, falsepos::f13_conv
+deslop-please: 7 errors, well done!
+######## mre-report
+error[module-cycle]: 4 modules in `report` use each other in a circle
+  = note: members: a, b, c, d
+######## mre-nesting/v1-sibling-files/
+error[module-cycle]: 2 modules in `v1` use each other in a circle
+  = note: members: a, b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: v1::a::ping, v1::b::pong
+  = note: written in: v1::a, v1::b
+deslop-please: 2 errors, well done!
+######## mre-nesting/v2-sibling-inline/
+error[module-cycle]: 2 modules in `v2` use each other in a circle
+  = note: members: a, b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: v2::a::ping, v2::b::pong
+  = note: written in: v2::a, v2::b
+deslop-please: 2 errors, well done!
+######## mre-nesting/v3-b-inside-a/
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: v3::a::b::pong, v3::a::ping
+  = note: written in: v3::a, v3::a::b
+######## mre-nesting/v4-one-module/
+deslop-please: ok
+######## mre-nesting/v5-a-into-crate-root/
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: v5::b::pong, v5::ping
+  = note: written in: v5, v5::b
+######## mre-nesting/v6-path-attr/
+error[module-cycle]: 2 modules in `v6` use each other in a circle
+  = note: members: a, b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: v6::a::ping, v6::b::pong
+  = note: written in: v6::a, v6::b
+deslop-please: 2 errors, well done!
+######## mre-nesting/v7-deep/
+error[module-cycle]: 2 modules in `v7` use each other in a circle
+  = note: members: a, b
+error[tangle]: 2 things know each other in a circle, across 2 modules
+  = note: members: v7::a::x::ping, v7::b::y::pong
+  = note: written in: v7::a::x, v7::b::y
+deslop-please: 2 errors, well done!
+######## mre-nesting/v8a-module-only-siblings/
+error[module-cycle]: 2 modules in `v8a` use each other in a circle
+  = note: members: a, b
+######## mre-nesting/v8b-module-only-nested/
+deslop-please: ok
+######## mre-cfg (default)
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g3_a, g3_b
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g6_a, g6_b
+deslop-please: 2 errors, well done!
+######## mre-cfg --features alt
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g1_backend, g1_user
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g3_a, g3_b
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g5_impl, g5_user
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g6_a, g6_b
+deslop-please: 4 errors, well done!
+######## mre-cfg --features extra
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g3_a, g3_b
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g6_a, g6_b
+deslop-please: 2 errors, well done!
+######## mre-cfg --all-features
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g1_backend, g1_user
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g3_a, g3_b
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g5_impl, g5_user
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g6_a, g6_b
+deslop-please: 4 errors, well done!
+######## mre-cfg RUSTFLAGS='--cfg has_fast'
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g3_a, g3_b
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g4_a, g4_b
+error[module-cycle]: 2 modules in `cfgs` use each other in a circle
+  = note: members: g6_a, g6_b
+deslop-please: 3 errors, well done!

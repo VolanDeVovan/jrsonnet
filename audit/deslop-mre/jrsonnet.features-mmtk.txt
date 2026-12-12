@@ -1,0 +1,393 @@
+error[module-cycle]: 16 modules in `jrsonnet_evaluator` use each other in a circle
+  --> crates/jrsonnet-evaluator/src/analyze.rs:757:1
+  = note: members: analyze, arr, ctx, error, evaluate, function, import, +9 more
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:757:1: `analyze` uses `arr` by 1 item: arridx
+  = note: crates/jrsonnet-evaluator/src/arr/spec.rs:132:1: `arr` uses `analyze` by 1 item: TrivialVal
+  = note: crates/jrsonnet-evaluator/src/arr/spec.rs:306:1: `arr` uses `ctx` by 1 item: HeapContext
+  = note: crates/jrsonnet-evaluator/src/arr/spec.rs:338:1: `arr` uses `evaluate` by 1 item: evaluate
+  = note: crates/jrsonnet-evaluator/src/arr/mod.rs:75:1: `arr` uses `typed` by 1 item: IntoUntyped
+  = note: crates/jrsonnet-evaluator/src/ctx.rs:210:1: `ctx` uses `error` by 1 item: Result
+  = note: crates/jrsonnet-evaluator/src/ctx.rs:57:1: `ctx` uses `obj` by 1 item: HeapOptSupThis
+  = note: and 78 more ties
+    ┌─▶ analyze
+    │     ┃ analyze.rs:757   uses arridx
+    │     ▼
+    │   arr
+    │     │ arr/spec.rs:132  uses TrivialVal
+    └─────┘
+    not drawn: 14 more modules, 83 more ties
+
+error[module-cycle]: 16 modules in `jrsonnet_gc` use each other in a circle
+  --> crates/jrsonnet-gc/src/backend/mmtk/scanning.rs:84:1
+  = note: members: backend, barrier, buffer, build, cells, gcbox, global, +9 more
+  = note: crates/jrsonnet-gc/src/backend/mmtk/scanning.rs:84:1: `backend` uses `global` by 1 item: GlobalSlab::for_each
+  = note: crates/jrsonnet-gc/src/barrier.rs:65:1: `barrier` uses `thread` by 1 item: current_heap
+  = note: crates/jrsonnet-gc/src/buffer.rs:60:1: `buffer` uses `thread` by 1 item: current_heap
+  = note: crates/jrsonnet-gc/src/build.rs:20:1: `build` uses `scope` by 1 item: Scope
+  = note: crates/jrsonnet-gc/src/build.rs:52:1: `build` uses `slice` by 1 item: GcSlice
+  = note: crates/jrsonnet-gc/src/cells.rs:115:1: `cells` uses `gcbox` by 1 item: RawGc
+  = note: crates/jrsonnet-gc/src/cells.rs:121:1: `cells` uses `scope` by 1 item: Scope
+  = note: and 65 more ties
+    ┌─▶ backend
+    │     ┃ backend/mmtk/scanning.rs:84  <JrsScanning as Scanning>::scan_vm_specific_roots uses GlobalSlab::for_each
+    │     ▼
+    │   global
+    │     │ global.rs:92                 uses HeapInner::globals
+    │     ▼
+    │   heap
+    │     │ heap.rs:197                  uses MmtkBackend, <MmtkBackend as BackendOps>::{remember, new, should_collect, alloc, alloc_nogc, post_alloc, collect, +2 more}
+    └─────┘
+    not drawn: 13 more modules, 69 more ties
+
+error[module-cycle]: 3 modules in `jrsonnet_rowan_parser` use each other in a circle
+  --> crates/jrsonnet-rowan-parser/src/ast.rs:11:1
+  = note: members: ast, generated, language
+  = note: crates/jrsonnet-rowan-parser/src/ast.rs:11:1: `ast` uses `generated` by 1 item: SyntaxKind
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:13:1: `generated` uses `language` by 2 items: SyntaxNode, SyntaxToken
+  = note: crates/jrsonnet-rowan-parser/src/ast.rs:15:1: `ast` uses `language` by 3 items: SyntaxNode, SyntaxToken, SyntaxNodeChildren
+  = note: crates/jrsonnet-rowan-parser/src/language.rs:10:1: `language` uses `generated` by 3 items: SyntaxKind, SyntaxKind::from_raw, SyntaxKind::into_raw
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:17:1: `generated` uses `ast` by 7 items: AstNode, AstToken, AstChildren, <AstChildren as Iterator>::next, token_child, children, token
+    ┌─▶ ast
+    │     ┃ ast.rs:11              uses SyntaxKind
+    │     ▼
+    │   generated
+    │     │ generated/nodes.rs:17  uses AstNode, AstToken, AstChildren, <AstChildren as Iterator>::next, token_child, children, token
+    └─────┘
+    not drawn: 1 more module, 3 more ties
+
+error[module-cycle]: 3 modules in `jrsonnet_rowan_parser` use each other in a circle
+  --> crates/jrsonnet-rowan-parser/src/parser.rs:24:1
+  = note: members: event, marker, parser
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:24:1: `parser` uses `event` by 3 items: Event, Event::Pending, Event::Token
+  = note: crates/jrsonnet-rowan-parser/src/marker.rs:64:1: `marker` uses `event` by 4 items: Event::Pending, Event::Start, Event::Finish, Event::Noop
+  = note: crates/jrsonnet-rowan-parser/src/event.rs:31:1: `event` uses `parser` by 7 items: Parse, Parse::green_node, Parse::errors, SyntaxError, LocatedSyntaxError, LocatedSyntaxError::error, LocatedSyntaxError::range
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:92:1: `parser` uses `marker` by 9 items: Marker, Marker::new, Marker::complete, Marker::complete_error, Marker::complete_missing, Marker::forget, CompletedMarker, +2 more
+  = note: crates/jrsonnet-rowan-parser/src/marker.rs:30:1: `marker` uses `parser` by 11 items: Parser, Parser::events, Parser::entered, Parser::last_error_token, SyntaxError, SyntaxError::Unexpected, SyntaxError::Missing, +4 more
+    ┌─▶ parser
+    │     ┃ parser.rs:24  uses Event::{self, Pending, Token}
+    │     ▼
+    │   event
+    │     │ event.rs:31   uses Parse::{self, green_node, errors}, SyntaxError, LocatedSyntaxError::{self, error, range}
+    └─────┘
+    not drawn: 1 more module, 3 more ties
+
+error[tangle]: 140 things know each other in a circle, across 23 modules
+  --> crates/jrsonnet-evaluator/src/lib.rs:210:1
+  = note: members: jrsonnet_evaluator::EvaluationStateInternals, jrsonnet_evaluator::FileData, jrsonnet_evaluator::NestedStateGuard, jrsonnet_evaluator::PreparedSnippet, jrsonnet_evaluator::State, jrsonnet_evaluator::StateBuilder, jrsonnet_evaluator::arr::HeapArr, +133 more
+  = note: written in: jrsonnet_evaluator, jrsonnet_evaluator::arr, jrsonnet_evaluator::arr::spec, jrsonnet_evaluator::ctx, jrsonnet_evaluator::error, jrsonnet_evaluator::evaluate, jrsonnet_evaluator::evaluate::compspec, +16 more
+  = note: crates/jrsonnet-evaluator/src/lib.rs:210:1: `jrsonnet_evaluator::EvaluationStateInternals` knows `jrsonnet_evaluator::FileData` by 1 item: FileData
+  = note: crates/jrsonnet-evaluator/src/lib.rs:215:1: `jrsonnet_evaluator::EvaluationStateInternals` knows `jrsonnet_evaluator::import::ImportResolver` by 1 item: ImportResolver
+  = note: crates/jrsonnet-evaluator/src/lib.rs:173:1: `jrsonnet_evaluator::FileData` knows `jrsonnet_evaluator::val::HeapVal` by 1 item: HeapVal
+  = note: crates/jrsonnet-evaluator/src/lib.rs:233:1: `jrsonnet_evaluator::NestedStateGuard` knows `jrsonnet_evaluator::State` by 1 item: State
+  = note: crates/jrsonnet-evaluator/src/lib.rs:479:1: `jrsonnet_evaluator::PreparedSnippet` knows `jrsonnet_evaluator::val::HeapThunk` by 1 item: HeapThunk
+  = note: crates/jrsonnet-evaluator/src/lib.rs:264:1: `jrsonnet_evaluator::State` knows `jrsonnet_evaluator::NestedStateGuard` by 1 item: NestedStateGuard
+  = note: crates/jrsonnet-evaluator/src/lib.rs:268:1: `jrsonnet_evaluator::State` knows `jrsonnet_evaluator::error::Result` by 1 item: Result; also at crates/jrsonnet-evaluator/src/owned.rs:700:1
+  = note: and 466 more ties
+    ┌─▶ jrsonnet_evaluator::EvaluationStateInternals
+    │     ┃ lib.rs:210           EvaluationStateInternals::file_cache uses FileData
+    │     ▼
+    │   jrsonnet_evaluator::FileData
+    │     │ lib.rs:173           FileData::evaluated uses HeapVal
+    │     ▼
+    │   jrsonnet_evaluator::val::HeapVal
+    │     │ val.rs:486           0 uses FuncDesc
+    │     ▼
+    │   jrsonnet_evaluator::function::FuncDesc
+    │     │ function/mod.rs:92   FuncDesc::call uses evaluate
+    │     ▼
+    │   jrsonnet_evaluator::evaluate::evaluate
+    │     │ evaluate/mod.rs:316  evaluate uses evaluate_import
+    │     ▼
+    │   jrsonnet_evaluator::evaluate::evaluate_import
+    │     │ evaluate/mod.rs:406  evaluate_import uses with_state
+    │     ▼
+    │   jrsonnet_evaluator::with_state
+    │     │ lib.rs:241           with_state uses State
+    │     ▼
+    │   jrsonnet_evaluator::State
+    │     │ lib.rs:220           uses EvaluationStateInternals::{self, file_cache, context_initializer, import_resolver}
+    └─────┘
+    not drawn: 132 more things, 465 more ties
+
+error[tangle]: 13 things know each other in a circle, all in `jrsonnet_evaluator::analyze`
+  --> crates/jrsonnet-evaluator/src/analyze.rs:577:1
+  = note: members: jrsonnet_evaluator::analyze::FrameAlloc, jrsonnet_evaluator::analyze::analyze, jrsonnet_evaluator::analyze::analyze_arr_comp, jrsonnet_evaluator::analyze::analyze_assert, jrsonnet_evaluator::analyze::analyze_bind_value, jrsonnet_evaluator::analyze::analyze_comp_specs, jrsonnet_evaluator::analyze::analyze_function, +6 more
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:577:1: `jrsonnet_evaluator::analyze::FrameAlloc` knows `jrsonnet_evaluator::analyze::analyze` by 1 item: analyze
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:1470:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_arr_comp` by 1 item: analyze_arr_comp
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:1493:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_assert` by 1 item: analyze_assert
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:1551:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_function` by 1 item: analyze_function
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:1497:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_local_expr` by 1 item: analyze_local_expr
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:1471:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_obj_body` by 1 item: analyze_obj_body
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:1977:1: `jrsonnet_evaluator::analyze::analyze_arr_comp` knows `jrsonnet_evaluator::analyze::analyze` by 1 item: analyze
+  = note: and 23 more ties
+    ┌─▶ jrsonnet_evaluator::analyze::FrameAlloc
+    │     ┃ analyze.rs:577   FrameAlloc::alloc_destruct uses analyze
+    │     ▼
+    │   jrsonnet_evaluator::analyze::analyze
+    │     │ analyze.rs:1551  analyze uses analyze_function
+    │     ▼
+    │   jrsonnet_evaluator::analyze::analyze_function
+    │     │ analyze.rs:1684  analyze_function uses FrameAlloc::{new, push_locals_closure, alloc_destruct, finish}
+    └─────┘
+    not drawn: 10 more things, 27 more ties
+
+error[tangle]: 22 things know each other in a circle, across 2 modules
+  --> crates/jrsonnet-evaluator/src/analyze.rs:340:1
+  = note: members: jrsonnet_evaluator::analyze::LArgsDesc, jrsonnet_evaluator::analyze::LArrComp, jrsonnet_evaluator::analyze::LAssertStmt, jrsonnet_evaluator::analyze::LBind, jrsonnet_evaluator::analyze::LCompSpec, jrsonnet_evaluator::analyze::LExpr, jrsonnet_evaluator::analyze::LFieldMember, +15 more
+  = note: written in: jrsonnet_evaluator::analyze, jrsonnet_evaluator::lir
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:340:1: `jrsonnet_evaluator::analyze::LArgsDesc` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:446:1: `jrsonnet_evaluator::analyze::LArrComp` knows `jrsonnet_evaluator::analyze::LCompSpec` by 1 item: LCompSpec
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:445:1: `jrsonnet_evaluator::analyze::LArrComp` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:347:1: `jrsonnet_evaluator::analyze::LAssertStmt` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:250:1: `jrsonnet_evaluator::analyze::LBind` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:451:1: `jrsonnet_evaluator::analyze::LCompSpec` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:199:1: `jrsonnet_evaluator::analyze::LExpr` knows `jrsonnet_evaluator::analyze::LArgsDesc` by 1 item: LArgsDesc
+  = note: and 37 more ties
+    ┌─▶ jrsonnet_evaluator::analyze::LArgsDesc
+    │     ┃ analyze.rs:340  uses ExprId
+    │     ▼
+    │   jrsonnet_evaluator::lir::ExprId
+    │     │ lir.rs:155      <ExprId as Debug>::fmt uses with_debug_code
+    │     ▼
+    │   jrsonnet_evaluator::lir::with_debug_code
+    │     │ lir.rs:148      with_debug_code uses Code
+    │     ▼
+    │   jrsonnet_evaluator::lir::Code
+    │     │ lir.rs:57       uses LExpr
+    │     ▼
+    │   jrsonnet_evaluator::analyze::LExpr
+    │     │ analyze.rs:199  args uses LArgsDesc
+    └─────┘
+    not drawn: 17 more things, 39 more ties
+
+error[tangle]: 69 things know each other in a circle, across 21 modules
+  --> crates/jrsonnet-gc/src/backend/mmtk/mod.rs:63:1
+  = note: members: jrsonnet_gc::backend::mmtk::HEAP, jrsonnet_gc::backend::mmtk::INSTANCE, jrsonnet_gc::backend::mmtk::INSTANCE_PTR, jrsonnet_gc::backend::mmtk::JrsVm, jrsonnet_gc::backend::mmtk::MUTATOR, jrsonnet_gc::backend::mmtk::MmtkBackend, jrsonnet_gc::backend::mmtk::active_plan::JrsActivePlan, +62 more
+  = note: written in: jrsonnet_gc::backend::mmtk, jrsonnet_gc::backend::mmtk::active_plan, jrsonnet_gc::backend::mmtk::collection, jrsonnet_gc::backend::mmtk::object_model, jrsonnet_gc::backend::mmtk::scanning, jrsonnet_gc::backend::mmtk::slice, jrsonnet_gc::backend::mmtk::trigger, +14 more
+  = note: crates/jrsonnet-gc/src/backend/mmtk/mod.rs:63:1: `jrsonnet_gc::backend::mmtk::HEAP` knows `jrsonnet_gc::heap::HeapInner` by 1 item: HeapInner
+  = note: crates/jrsonnet-gc/src/backend/mmtk/mod.rs:59:1: `jrsonnet_gc::backend::mmtk::INSTANCE` knows `jrsonnet_gc::backend::mmtk::JrsVm` by 1 item: JrsVm
+  = note: crates/jrsonnet-gc/src/backend/mmtk/mod.rs:60:1: `jrsonnet_gc::backend::mmtk::INSTANCE_PTR` knows `jrsonnet_gc::backend::mmtk::JrsVm` by 1 item: JrsVm
+  = note: crates/jrsonnet-gc/src/backend/mmtk/mod.rs:42:1: `jrsonnet_gc::backend::mmtk::JrsVm` knows `jrsonnet_gc::backend::mmtk::active_plan::JrsActivePlan` by 1 item: JrsActivePlan
+  = note: crates/jrsonnet-gc/src/backend/mmtk/mod.rs:41:1: `jrsonnet_gc::backend::mmtk::JrsVm` knows `jrsonnet_gc::backend::mmtk::collection::JrsCollection` by 1 item: JrsCollection
+  = note: crates/jrsonnet-gc/src/backend/mmtk/mod.rs:39:1: `jrsonnet_gc::backend::mmtk::JrsVm` knows `jrsonnet_gc::backend::mmtk::object_model::JrsObjectModel` by 1 item: JrsObjectModel
+  = note: crates/jrsonnet-gc/src/backend/mmtk/mod.rs:40:1: `jrsonnet_gc::backend::mmtk::JrsVm` knows `jrsonnet_gc::backend::mmtk::scanning::JrsScanning` by 1 item: JrsScanning
+  = note: and 212 more ties
+    ┌─▶ jrsonnet_gc::backend::mmtk::HEAP
+    │     ┃ backend/mmtk/mod.rs:63   HEAP uses HeapInner
+    │     ▼
+    │   jrsonnet_gc::heap::HeapInner
+    │     │ heap.rs:197              uses MmtkBackend, <MmtkBackend as BackendOps>::{remember, new, should_collect, alloc, alloc_nogc, post_alloc, collect, +2 more}
+    │     ▼
+    │   jrsonnet_gc::backend::mmtk::MmtkBackend
+    │     │ backend/mmtk/mod.rs:204  uses HEAP
+    └─────┘
+    not drawn: 66 more things, 216 more ties
+
+error[tangle]: 20 things know each other in a circle, all in `jrsonnet_ir::expr`
+  --> crates/jrsonnet-ir/src/expr.rs:262:1
+  = note: members: jrsonnet_ir::expr::ArgsDesc, jrsonnet_ir::expr::AssertExpr, jrsonnet_ir::expr::AssertStmt, jrsonnet_ir::expr::BinaryOp, jrsonnet_ir::expr::BindSpec, jrsonnet_ir::expr::CompSpec, jrsonnet_ir::expr::Expr, +13 more
+  = note: crates/jrsonnet-ir/src/expr.rs:262:1: `jrsonnet_ir::expr::ArgsDesc` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-ir/src/expr.rs:550:1: `jrsonnet_ir::expr::AssertExpr` knows `jrsonnet_ir::expr::AssertStmt` by 1 item: AssertStmt
+  = note: crates/jrsonnet-ir/src/expr.rs:552:1: `jrsonnet_ir::expr::AssertExpr` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-ir/src/expr.rs:65:1: `jrsonnet_ir::expr::AssertStmt` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-ir/src/expr.rs:563:1: `jrsonnet_ir::expr::BinaryOp` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-ir/src/expr.rs:381:1: `jrsonnet_ir::expr::BindSpec` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-ir/src/expr.rs:388:1: `jrsonnet_ir::expr::BindSpec` knows `jrsonnet_ir::expr::ExprParams` by 1 item: ExprParams
+  = note: and 34 more ties
+    ┌─▶ jrsonnet_ir::expr::ArgsDesc
+    │     ┃ expr.rs:262  uses Expr
+    │     ▼
+    │   jrsonnet_ir::expr::Expr
+    │     │ expr.rs:700  1 uses ArgsDesc
+    └─────┘
+    not drawn: 18 more things, 39 more ties
+
+error[tangle]: 17 things know each other in a circle, all in `jrsonnet_ir_parser`
+  --> crates/jrsonnet-ir-parser/src/lib.rs:477:1
+  = note: members: jrsonnet_ir_parser::args, jrsonnet_ir_parser::assert_stmt, jrsonnet_ir_parser::bind, jrsonnet_ir_parser::compspecs, jrsonnet_ir_parser::expr, jrsonnet_ir_parser::expr_basic, jrsonnet_ir_parser::expr_bp, +10 more
+  = note: crates/jrsonnet-ir-parser/src/lib.rs:477:1: `jrsonnet_ir_parser::args` knows `jrsonnet_ir_parser::expr` by 1 item: expr
+  = note: crates/jrsonnet-ir-parser/src/lib.rs:268:1: `jrsonnet_ir_parser::assert_stmt` knows `jrsonnet_ir_parser::expr` by 1 item: expr
+  = note: crates/jrsonnet-ir-parser/src/lib.rs:519:1: `jrsonnet_ir_parser::bind` knows `jrsonnet_ir_parser::expr` by 1 item: expr
+  = note: crates/jrsonnet-ir-parser/src/lib.rs:513:1: `jrsonnet_ir_parser::bind` knows `jrsonnet_ir_parser::params` by 1 item: params
+  = note: crates/jrsonnet-ir-parser/src/lib.rs:628:1: `jrsonnet_ir_parser::compspecs` knows `jrsonnet_ir_parser::for_spec` by 1 item: for_spec
+  = note: crates/jrsonnet-ir-parser/src/lib.rs:633:1: `jrsonnet_ir_parser::compspecs` knows `jrsonnet_ir_parser::if_spec_data` by 1 item: if_spec_data
+  = note: crates/jrsonnet-ir-parser/src/lib.rs:1077:1: `jrsonnet_ir_parser::expr` knows `jrsonnet_ir_parser::expr_bp` by 1 item: expr_bp
+  = note: and 28 more ties
+    ┌─▶ jrsonnet_ir_parser::args
+    │     ┃ lib.rs:477   args uses expr
+    │     ▼
+    │   jrsonnet_ir_parser::expr
+    │     │ lib.rs:1077  expr uses expr_bp
+    │     ▼
+    │   jrsonnet_ir_parser::expr_bp
+    │     │ lib.rs:1051  expr_bp uses expr_suffix
+    │     ▼
+    │   jrsonnet_ir_parser::expr_suffix
+    │     │ lib.rs:959   expr_suffix uses args
+    └─────┘
+    not drawn: 13 more things, 31 more ties
+
+error[tangle]: 54 things know each other in a circle, all in `jrsonnet_rowan_parser::generated::nodes`
+  --> crates/jrsonnet-rowan-parser/src/generated/nodes.rs:483:1
+  = note: members: jrsonnet_rowan_parser::generated::nodes::Arg, jrsonnet_rowan_parser::generated::nodes::ArgsDesc, jrsonnet_rowan_parser::generated::nodes::Assertion, jrsonnet_rowan_parser::generated::nodes::Bind, jrsonnet_rowan_parser::generated::nodes::BindDestruct, jrsonnet_rowan_parser::generated::nodes::BindFunction, jrsonnet_rowan_parser::generated::nodes::CompSpec, +47 more
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:483:1: `jrsonnet_rowan_parser::generated::nodes::Arg` knows `jrsonnet_rowan_parser::generated::nodes::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:141:1: `jrsonnet_rowan_parser::generated::nodes::ArgsDesc` knows `jrsonnet_rowan_parser::generated::nodes::Arg` by 1 item: Arg
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:186:1: `jrsonnet_rowan_parser::generated::nodes::Assertion` knows `jrsonnet_rowan_parser::generated::nodes::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:701:1: `jrsonnet_rowan_parser::generated::nodes::BindDestruct` knows `jrsonnet_rowan_parser::generated::nodes::Destruct` by 1 item: Destruct
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:707:1: `jrsonnet_rowan_parser::generated::nodes::BindDestruct` knows `jrsonnet_rowan_parser::generated::nodes::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:726:1: `jrsonnet_rowan_parser::generated::nodes::BindFunction` knows `jrsonnet_rowan_parser::generated::nodes::Expr` by 1 item: Expr
+  = note: crates/jrsonnet-rowan-parser/src/generated/nodes.rs:720:1: `jrsonnet_rowan_parser::generated::nodes::BindFunction` knows `jrsonnet_rowan_parser::generated::nodes::ParamsDesc` by 1 item: ParamsDesc
+  = note: and 87 more ties
+    ┌─▶ jrsonnet_rowan_parser::generated::nodes::Arg
+    │     ┃ nodes.rs:483  Arg::expr uses Expr
+    │     ▼
+    │   jrsonnet_rowan_parser::generated::nodes::Expr
+    │     │ nodes.rs:32   Expr::suffixs uses Suffix
+    │     ▼
+    │   jrsonnet_rowan_parser::generated::nodes::Suffix
+    │     │ nodes.rs:855  uses SuffixApply::{self, syntax}
+    │     ▼
+    │   jrsonnet_rowan_parser::generated::nodes::SuffixApply
+    │     │ nodes.rs:125  SuffixApply::args_desc uses ArgsDesc
+    │     ▼
+    │   jrsonnet_rowan_parser::generated::nodes::ArgsDesc
+    │     │ nodes.rs:141  ArgsDesc::args uses Arg
+    └─────┘
+    not drawn: 49 more things, 89 more ties
+
+error[tangle]: 15 things know each other in a circle, across 2 modules
+  --> crates/jrsonnet-rowan-parser/src/parser.rs:142:1
+  = note: members: jrsonnet_rowan_parser::marker::CompletedMarker, jrsonnet_rowan_parser::marker::Marker, jrsonnet_rowan_parser::parser::Parser, jrsonnet_rowan_parser::parser::assertion, jrsonnet_rowan_parser::parser::bind, jrsonnet_rowan_parser::parser::comma, jrsonnet_rowan_parser::parser::comma_with_alternatives, +8 more
+  = note: written in: jrsonnet_rowan_parser::marker, jrsonnet_rowan_parser::parser
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:142:1: `jrsonnet_rowan_parser::parser::Parser` knows `jrsonnet_rowan_parser::marker::CompletedMarker` by 1 item: CompletedMarker
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:104:1: `jrsonnet_rowan_parser::parser::Parser` knows `jrsonnet_rowan_parser::parser::expr` by 1 item: expr
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:458:1: `jrsonnet_rowan_parser::parser::assertion` knows `jrsonnet_rowan_parser::marker::Marker` by 1 item: Marker::complete
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:453:1: `jrsonnet_rowan_parser::parser::assertion` knows `jrsonnet_rowan_parser::parser::expr` by 1 item: expr
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:858:1: `jrsonnet_rowan_parser::parser::bind` knows `jrsonnet_rowan_parser::marker::Marker` by 1 item: Marker::complete
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:867:1: `jrsonnet_rowan_parser::parser::bind` knows `jrsonnet_rowan_parser::parser::destruct` by 1 item: destruct
+  = note: crates/jrsonnet-rowan-parser/src/parser.rs:857:1: `jrsonnet_rowan_parser::parser::bind` knows `jrsonnet_rowan_parser::parser::expr` by 1 item: expr
+  = note: and 45 more ties
+    ┌─▶ jrsonnet_rowan_parser::parser::Parser
+    │     ┃ parser.rs:142  uses CompletedMarker
+    │     ▼
+    │   jrsonnet_rowan_parser::marker::CompletedMarker
+    │     │ marker.rs:130  uses Parser::{self, events, start}
+    └─────┘
+    not drawn: 13 more things, 50 more ties
+
+error[field-leak]: `AnalysisStack::closure_stack` is known outside `AnalysisStack`: 4 places in 1 module
+  --> crates/jrsonnet-evaluator/src/analyze.rs:2029:1
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:2029:1: `jrsonnet_evaluator::analyze::go`
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:2088:1: `jrsonnet_evaluator::analyze::go`
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:2157:1: `jrsonnet_evaluator::analyze::analyze_comp_specs`
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:2196:1: `jrsonnet_evaluator::analyze::analyze_root`
+    jrsonnet_evaluator::analyze::AnalysisStack
+      closure_stack ◀━━━ 4  jrsonnet_evaluator::analyze
+      also known outside: local_defs, local_by_name, code
+      kept: last_object_depth, first_object_depth, this_local, dollar_alias, cur_self_used, cur_super_used, dollar_used
+
+error[field-leak]: `AnalysisStack::code` is known outside `AnalysisStack`: 2 places in 1 module
+  --> crates/jrsonnet-evaluator/src/analyze.rs:1734:1
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:1734:1: `jrsonnet_evaluator::analyze::analyze_function`
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:2201:1: `jrsonnet_evaluator::analyze::analyze_root`
+    jrsonnet_evaluator::analyze::AnalysisStack
+      code ◀━━━ 2  jrsonnet_evaluator::analyze
+      also known outside: local_defs, local_by_name, closure_stack
+      kept: last_object_depth, first_object_depth, this_local, dollar_alias, cur_self_used, cur_super_used, dollar_used
+
+error[field-leak]: `AnalysisStack::local_by_name` is known outside `AnalysisStack`: 1 place in 1 module
+  --> crates/jrsonnet-evaluator/src/analyze.rs:494:1
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:494:1: `jrsonnet_evaluator::analyze::FrameAlloc::define_local`
+    jrsonnet_evaluator::analyze::AnalysisStack
+      local_by_name ◀━━━ 1  jrsonnet_evaluator::analyze
+      also known outside: local_defs, closure_stack, code
+      kept: last_object_depth, first_object_depth, this_local, dollar_alias, cur_self_used, cur_super_used, dollar_used
+
+error[field-leak]: `AnalysisStack::local_defs` is known outside `AnalysisStack`: 4 places in 1 module
+  --> crates/jrsonnet-evaluator/src/analyze.rs:505:1
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:505:1: `jrsonnet_evaluator::analyze::FrameAlloc::define_local`
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:640:1: `jrsonnet_evaluator::analyze::PendingInit::record_spec_init`
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:652:1: `jrsonnet_evaluator::analyze::PendingInit::record_spec_init`
+  = note: crates/jrsonnet-evaluator/src/analyze.rs:2184:1: `jrsonnet_evaluator::analyze::analyze_root`
+    jrsonnet_evaluator::analyze::AnalysisStack
+      local_defs ◀━━━ 4  jrsonnet_evaluator::analyze
+      also known outside: local_by_name, closure_stack, code
+      kept: last_object_depth, first_object_depth, this_local, dollar_alias, cur_self_used, cur_super_used, dollar_used
+
+error[field-leak]: `TypeLocError::1` is known outside `TypeLocError`: 1 place in 1 module
+  --> crates/jrsonnet-evaluator/src/typed/mod.rs:98:1
+  = note: crates/jrsonnet-evaluator/src/typed/mod.rs:98:1: `jrsonnet_evaluator::typed::push_type_description`
+    jrsonnet_evaluator::typed::TypeLocError
+      1 ◀━━━ 1  jrsonnet_evaluator::typed
+      kept: 0
+
+error[field-leak]: `HeapInner::globals` is known outside `HeapInner`: 2 places in 1 module
+  --> crates/jrsonnet-gc/src/global.rs:103:1
+  = note: crates/jrsonnet-gc/src/global.rs:103:1: `jrsonnet_gc::global::Global::check`, through `HeapInner::globals`
+  = note: crates/jrsonnet-gc/src/global.rs:121:1: `jrsonnet_gc::global::Global::try_root`, through `HeapInner::globals`
+    jrsonnet_gc::heap::HeapInner
+      globals ◀━━━ 2  jrsonnet_gc::global
+      kept: roots, needs_drop, send_drop, pending, phase, no_gc, stress_every, +5 more
+
+error[field-leak]: `InlineSlots::head` is known outside `InlineSlots`: 1 place in 1 module
+  --> crates/jrsonnet-evaluator/src/ctx.rs:192:1
+  = note: crates/jrsonnet-evaluator/src/ctx.rs:192:1: `jrsonnet_evaluator::ctx::heap_slot`, through `InlineSlots::head`
+    jrsonnet_gc::slots::InlineSlots
+      head ◀━━━ 1  jrsonnet_evaluator::ctx
+      kept: len, epoch
+
+error[field-leak]: `KindsSrc::nodes` is known outside `KindsSrc`: 1 place in 1 module
+  --> xtask/src/sourcegen/mod.rs:127:1
+  = note: xtask/src/sourcegen/mod.rs:127:1: `xtask::sourcegen::generate_syntax_kinds`
+    xtask::sourcegen::kinds::KindsSrc
+      nodes ◀━━━ 1  xtask::sourcegen
+      kept: defined_tokens, defined_node_names
+
+error[shallow-module]: `jrsonnet_gc::thread` is shallow: it shows 10 of its 16 functions
+  --> crates/jrsonnet-gc/src/thread.rs:1:1
+  = note: shows 9 things: ThreadHeapState, collect, current_heap, current_or_new_heap, install_owned, leak_on_exit, release_owned, +2 more
+                   7
+    shows   ███████│███ 10
+    hides   ██████ │ 6
+    things  ███████│██ 9
+
+error[shallow-module]: `jrsonnet_stdlib::manifest` is shallow: it shows 22 of its 44 functions
+  --> crates/jrsonnet-stdlib/src/manifest/mod.rs:1:1
+  = note: shows 13 things: YamlFormat, IniFormat, TomlFormat, XmlJsonmlFormat, PythonFormat, PythonVarsFormat, builtin_escape_string_json, +6 more
+                   7
+    shows   ███████│███████████████ 22
+    hides   ███████│███████████████ 22
+    things  ███████│██████ 13
+
+error[wide-directory]: `crates/jrsonnet-evaluator/src/` is wide: it holds 21 files and directories, more than 15
+  --> crates/jrsonnet-evaluator/src/lib.rs:1:1
+  = note: 13 files: analyze.rs, async_import.rs, ctx.rs, error.rs, gc.rs, import.rs, lib.rs, +6 more
+  = note: 8 directories: arr/, evaluate/, function/, integrations/, obj/, stdlib/, trace/, +1 more
+                         15
+    holds  ███████████████│██████ 21
+
+error[wide-directory]: `crates/jrsonnet-gc/src/` is wide: it holds 19 files and directories, more than 15
+  --> crates/jrsonnet-gc/src/lib.rs:1:1
+  = note: 18 files: barrier.rs, buffer.rs, build.rs, cells.rs, gcbox.rs, global.rs, heap.rs, +11 more
+  = note: 1 directory: backend/
+                         15
+    holds  ███████████████│████ 19
+
+error[wide-directory]: `crates/jrsonnet-stdlib/src/` is wide: it holds 16 files and directories, more than 15
+  --> crates/jrsonnet-stdlib/src/lib.rs:1:1
+  = note: 15 files: arrays.rs, compat.rs, encoding.rs, hash.rs, keyf.rs, lib.rs, math.rs, +8 more
+  = note: 1 directory: manifest/
+                         15
+    holds  ███████████████│█ 16
+
+error[long-file]: `crates/jrsonnet-evaluator/src/analyze.rs` is long: it has 2404 lines, more than 2000
+  --> crates/jrsonnet-evaluator/src/analyze.rs:1:1
+                            2000
+    lines  ████████████████████│█████ 2404
+
+error[long-file]: `crates/jrsonnet-rowan-parser/src/generated/nodes.rs` is long: it has 3134 lines, more than 2000
+  --> crates/jrsonnet-rowan-parser/src/generated/nodes.rs:1:1
+                            2000
+    lines  ████████████████████│████████████ 3134
+
+deslop-please: 27 errors, well done!

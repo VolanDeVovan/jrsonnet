@@ -1,0 +1,307 @@
+{
+ "jrsonnet-cli": {
+  "manifest": "crates/jrsonnet-cli/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-evaluator",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-ir",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-stdlib",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-evaluator": {
+  "manifest": "crates/jrsonnet-evaluator/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-ir",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-ir-parser",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-macros",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-types",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-gc": {
+  "manifest": "crates/jrsonnet-gc/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-gc-derive",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-gc-derive": {
+  "manifest": "crates/jrsonnet-gc-derive/Cargo.toml",
+  "deps": []
+ },
+ "jrsonnet-ir": {
+  "manifest": "crates/jrsonnet-ir/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-ir-parser": {
+  "manifest": "crates/jrsonnet-ir-parser/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-ir",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-lexer",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-lexer": {
+  "manifest": "crates/jrsonnet-lexer/Cargo.toml",
+  "deps": []
+ },
+ "jrsonnet-macros": {
+  "manifest": "crates/jrsonnet-macros/Cargo.toml",
+  "deps": []
+ },
+ "jrsonnet-types": {
+  "manifest": "crates/jrsonnet-types/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-stdlib": {
+  "manifest": "crates/jrsonnet-stdlib/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-evaluator",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-macros",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-formatter": {
+  "manifest": "crates/jrsonnet-formatter/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-lexer",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-rowan-parser",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-rowan-parser": {
+  "manifest": "crates/jrsonnet-rowan-parser/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-lexer",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-pack": {
+  "manifest": "crates/jrsonnet-pack/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-evaluator",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-ir",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-ir-parser",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-lexer",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-rowan-parser",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-pkg": {
+  "manifest": "crates/jrsonnet-pkg/Cargo.toml",
+  "deps": []
+ },
+ "jrsonnet-web": {
+  "manifest": "bindings/jrsonnet-web/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-evaluator",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-formatter",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-stdlib",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-types",
+    "kind": "normal"
+   }
+  ]
+ },
+ "libjsonnet": {
+  "manifest": "bindings/jsonnet/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-evaluator",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-ir",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-stdlib",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrb": {
+  "manifest": "cmds/jrb/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-lexer",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-pack",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-pkg",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-rowan-parser",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet": {
+  "manifest": "cmds/jrsonnet/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-cli",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-evaluator",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-deps": {
+  "manifest": "cmds/jrsonnet-deps/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-cli",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-evaluator",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-ir",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-ir-parser",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-pack",
+    "kind": "normal"
+   }
+  ]
+ },
+ "jrsonnet-fmt": {
+  "manifest": "cmds/jrsonnet-fmt/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-formatter",
+    "kind": "normal"
+   }
+  ]
+ },
+ "tests": {
+  "manifest": "tests/Cargo.toml",
+  "deps": [
+   {
+    "to": "jrsonnet-evaluator",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-gc",
+    "kind": "normal"
+   },
+   {
+    "to": "jrsonnet-stdlib",
+    "kind": "normal"
+   }
+  ]
+ },
+ "xtask": {
+  "manifest": "xtask/Cargo.toml",
+  "deps": []
+ }
+}

@@ -1,0 +1,378 @@
+{
+  "ok": false,
+  "count": 27,
+  "fixed_allowed": 0,
+  "diagnostics": [
+    {
+      "lint": "module-cycle",
+      "key": "jrsonnet_evaluator::analyze,jrsonnet_evaluator::arr,jrsonnet_evaluator::ctx,jrsonnet_evaluator::error,jrsonnet_evaluator::evaluate,jrsonnet_evaluator::function,jrsonnet_evaluator::import,jrsonnet_evaluator::integrations,jrsonnet_evaluator::lir,jrsonnet_evaluator::manifest,jrsonnet_evaluator::obj,jrsonnet_evaluator::owned,jrsonnet_evaluator::stdlib,jrsonnet_evaluator::tla,jrsonnet_evaluator::typed,jrsonnet_evaluator::val",
+      "message": "16 modules in `jrsonnet_evaluator` use each other in a circle",
+      "notes": [
+        "members: analyze, arr, ctx, error, evaluate, function, import, +9 more",
+        "crates/jrsonnet-evaluator/src/analyze.rs:757:1: `analyze` uses `arr` by 1 item: arridx",
+        "crates/jrsonnet-evaluator/src/arr/spec.rs:132:1: `arr` uses `analyze` by 1 item: TrivialVal",
+        "crates/jrsonnet-evaluator/src/arr/spec.rs:306:1: `arr` uses `ctx` by 1 item: HeapContext",
+        "crates/jrsonnet-evaluator/src/arr/spec.rs:338:1: `arr` uses `evaluate` by 1 item: evaluate",
+        "crates/jrsonnet-evaluator/src/arr/mod.rs:75:1: `arr` uses `typed` by 1 item: IntoUntyped",
+        "crates/jrsonnet-evaluator/src/ctx.rs:210:1: `ctx` uses `error` by 1 item: Result",
+        "crates/jrsonnet-evaluator/src/ctx.rs:57:1: `ctx` uses `obj` by 1 item: HeapOptSupThis",
+        "and 78 more ties"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "line": 757
+    },
+    {
+      "lint": "module-cycle",
+      "key": "jrsonnet_gc::backend,jrsonnet_gc::barrier,jrsonnet_gc::buffer,jrsonnet_gc::build,jrsonnet_gc::cells,jrsonnet_gc::gcbox,jrsonnet_gc::global,jrsonnet_gc::heap,jrsonnet_gc::istr,jrsonnet_gc::member,jrsonnet_gc::root,jrsonnet_gc::scope,jrsonnet_gc::slice,jrsonnet_gc::slots,jrsonnet_gc::thread,jrsonnet_gc::trace",
+      "message": "16 modules in `jrsonnet_gc` use each other in a circle",
+      "notes": [
+        "members: backend, barrier, buffer, build, cells, gcbox, global, +9 more",
+        "crates/jrsonnet-gc/src/backend/marksweep.rs:65:1: `backend` uses `barrier` by 1 item: RememberedCell",
+        "crates/jrsonnet-gc/src/backend/marksweep.rs:623:1: `backend` uses `global` by 1 item: GlobalSlab::for_each",
+        "crates/jrsonnet-gc/src/barrier.rs:65:1: `barrier` uses `thread` by 1 item: current_heap",
+        "crates/jrsonnet-gc/src/buffer.rs:60:1: `buffer` uses `thread` by 1 item: current_heap",
+        "crates/jrsonnet-gc/src/build.rs:20:1: `build` uses `scope` by 1 item: Scope",
+        "crates/jrsonnet-gc/src/build.rs:52:1: `build` uses `slice` by 1 item: GcSlice",
+        "crates/jrsonnet-gc/src/cells.rs:115:1: `cells` uses `gcbox` by 1 item: RawGc",
+        "and 65 more ties"
+      ],
+      "file": "crates/jrsonnet-gc/src/backend/marksweep.rs",
+      "line": 65
+    },
+    {
+      "lint": "module-cycle",
+      "key": "jrsonnet_rowan_parser::ast,jrsonnet_rowan_parser::generated,jrsonnet_rowan_parser::language",
+      "message": "3 modules in `jrsonnet_rowan_parser` use each other in a circle",
+      "notes": [
+        "members: ast, generated, language",
+        "crates/jrsonnet-rowan-parser/src/ast.rs:11:1: `ast` uses `generated` by 1 item: SyntaxKind",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:13:1: `generated` uses `language` by 2 items: SyntaxNode, SyntaxToken",
+        "crates/jrsonnet-rowan-parser/src/ast.rs:15:1: `ast` uses `language` by 3 items: SyntaxNode, SyntaxToken, SyntaxNodeChildren",
+        "crates/jrsonnet-rowan-parser/src/language.rs:10:1: `language` uses `generated` by 3 items: SyntaxKind, SyntaxKind::from_raw, SyntaxKind::into_raw",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:17:1: `generated` uses `ast` by 7 items: AstNode, AstToken, AstChildren, <AstChildren as Iterator>::next, token_child, children, token"
+      ],
+      "file": "crates/jrsonnet-rowan-parser/src/ast.rs",
+      "line": 11
+    },
+    {
+      "lint": "module-cycle",
+      "key": "jrsonnet_rowan_parser::event,jrsonnet_rowan_parser::marker,jrsonnet_rowan_parser::parser",
+      "message": "3 modules in `jrsonnet_rowan_parser` use each other in a circle",
+      "notes": [
+        "members: event, marker, parser",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:24:1: `parser` uses `event` by 3 items: Event, Event::Pending, Event::Token",
+        "crates/jrsonnet-rowan-parser/src/marker.rs:64:1: `marker` uses `event` by 4 items: Event::Pending, Event::Start, Event::Finish, Event::Noop",
+        "crates/jrsonnet-rowan-parser/src/event.rs:31:1: `event` uses `parser` by 7 items: Parse, Parse::green_node, Parse::errors, SyntaxError, LocatedSyntaxError, LocatedSyntaxError::error, LocatedSyntaxError::range",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:92:1: `parser` uses `marker` by 9 items: Marker, Marker::new, Marker::complete, Marker::complete_error, Marker::complete_missing, Marker::forget, CompletedMarker, +2 more",
+        "crates/jrsonnet-rowan-parser/src/marker.rs:30:1: `marker` uses `parser` by 11 items: Parser, Parser::events, Parser::entered, Parser::last_error_token, SyntaxError, SyntaxError::Unexpected, SyntaxError::Missing, +4 more"
+      ],
+      "file": "crates/jrsonnet-rowan-parser/src/parser.rs",
+      "line": 24
+    },
+    {
+      "lint": "tangle",
+      "key": "jrsonnet_evaluator::EvaluationStateInternals,jrsonnet_evaluator::FileData,jrsonnet_evaluator::NestedStateGuard,jrsonnet_evaluator::PreparedSnippet,jrsonnet_evaluator::State,jrsonnet_evaluator::StateBuilder,jrsonnet_evaluator::arr::HeapArr,jrsonnet_evaluator::arr::spec::ArrayLike,jrsonnet_evaluator::ctx::Captures,jrsonnet_evaluator::ctx::ContextHead,jrsonnet_evaluator::ctx::ContextInternal,jrsonnet_evaluator::ctx::HeapContext,jrsonnet_evaluator::ctx::HeapPackedContext,jrsonnet_evaluator::ctx::HeapPackedContextSupThis,jrsonnet_evaluator::ctx::LocalsFrame,jrsonnet_evaluator::error::Result,jrsonnet_evaluator::evaluate::compspec::CompCollector,jrsonnet_evaluator::evaluate::compspec::LazyArrCollector,jrsonnet_evaluator::evaluate::compspec::ObjCompCollectorStatic,jrsonnet_evaluator::evaluate::compspec::ObjCompCollectorUnbound,jrsonnet_evaluator::evaluate::compspec::cache_overs,jrsonnet_evaluator::evaluate::compspec::comp_array,jrsonnet_evaluator::evaluate::compspec::comp_condition,jrsonnet_evaluator::evaluate::compspec::evaluate_arr_comp,jrsonnet_evaluator::evaluate::compspec::evaluate_compspecs,jrsonnet_evaluator::evaluate::compspec::evaluate_compspecs_eager,jrsonnet_evaluator::evaluate::compspec::evaluate_obj_comp,jrsonnet_evaluator::evaluate::destructure::UnboundLocals,jrsonnet_evaluator::evaluate::destructure::destruct,jrsonnet_evaluator::evaluate::destructure::destruct_array,jrsonnet_evaluator::evaluate::destructure::destruct_object,jrsonnet_evaluator::evaluate::destructure::fill_letrec_binds,jrsonnet_evaluator::evaluate::destructure::full_arr,jrsonnet_evaluator::evaluate::destructure::full_obj,jrsonnet_evaluator::evaluate::enter_local,jrsonnet_evaluator::evaluate::evaluate,jrsonnet_evaluator::evaluate::evaluate_apply,jrsonnet_evaluator::evaluate::evaluate_apply_args,jrsonnet_evaluator::evaluate::evaluate_arr,jrsonnet_evaluator::evaluate::evaluate_arr_const,jrsonnet_evaluator::evaluate::evaluate_assert,jrsonnet_evaluator::evaluate::evaluate_call,jrsonnet_evaluator::evaluate::evaluate_error,jrsonnet_evaluator::evaluate::evaluate_field_member_static,jrsonnet_evaluator::evaluate::evaluate_field_member_unbound,jrsonnet_evaluator::evaluate::evaluate_field_name,jrsonnet_evaluator::evaluate::evaluate_import,jrsonnet_evaluator::evaluate::evaluate_index,jrsonnet_evaluator::evaluate::evaluate_obj_body,jrsonnet_evaluator::evaluate::evaluate_obj_members,jrsonnet_evaluator::evaluate::evaluate_object_assertions_static,jrsonnet_evaluator::evaluate::evaluate_slice,jrsonnet_evaluator::evaluate::evaluate_static_obj_members,jrsonnet_evaluator::evaluate::evaluate_super_index,jrsonnet_evaluator::evaluate::evaluate_thunk,jrsonnet_evaluator::evaluate::evaluate_trivial,jrsonnet_evaluator::evaluate::index_str,jrsonnet_evaluator::evaluate::no_such_field,jrsonnet_evaluator::evaluate::operator::evaluate_add_op,jrsonnet_evaluator::evaluate::operator::evaluate_binary_op,jrsonnet_evaluator::evaluate::operator::evaluate_binary_op_eager,jrsonnet_evaluator::evaluate::operator::evaluate_compare_op,jrsonnet_evaluator::evaluate::operator::evaluate_div_op,jrsonnet_evaluator::evaluate::operator::evaluate_in_super,jrsonnet_evaluator::evaluate::operator::evaluate_mod_op,jrsonnet_evaluator::evaluate::operator::evaluate_mul_op,jrsonnet_evaluator::evaluate::operator::evaluate_sub_op,jrsonnet_evaluator::evaluate::operator::evaluate_unary_op,jrsonnet_evaluator::evaluate::operator::is_attempt_to_divide_by_zero,jrsonnet_evaluator::function::FuncDesc,jrsonnet_evaluator::function::builtin::Builtin,jrsonnet_evaluator::function::builtin::NativeCallback,jrsonnet_evaluator::function::builtin::NativeCallbackHandler,jrsonnet_evaluator::function::evaluate_method,jrsonnet_evaluator::import::DummyImportResolver,jrsonnet_evaluator::import::ImportResolver,jrsonnet_evaluator::in_description_frame,jrsonnet_evaluator::in_frame,jrsonnet_evaluator::integrations::serde::IntoObjValueSerializer,jrsonnet_evaluator::integrations::serde::IntoValSerializer,jrsonnet_evaluator::integrations::serde::IntoVecValSerializer,jrsonnet_evaluator::integrations::serde::SerializeVal,jrsonnet_evaluator::integrations::serde::ValSeed,jrsonnet_evaluator::integrations::serde::ValVisitor,jrsonnet_evaluator::integrations::serde::serialize_nested,jrsonnet_evaluator::manifest::JSON_TO_STRING,jrsonnet_evaluator::manifest::JsonFormat,jrsonnet_evaluator::manifest::ManifestFormat,jrsonnet_evaluator::manifest::ToStringFormat,jrsonnet_evaluator::manifest::manifest_json_ex_buf,jrsonnet_evaluator::obj::BoundField,jrsonnet_evaluator::obj::GetFor,jrsonnet_evaluator::obj::HeapCacheValue,jrsonnet_evaluator::obj::HeapMaybeUnbound,jrsonnet_evaluator::obj::HeapObj,jrsonnet_evaluator::obj::HeapOptSupThis,jrsonnet_evaluator::obj::ObjHead,jrsonnet_evaluator::obj::ObjMemberBuilder,jrsonnet_evaluator::obj::ObjValueInner,jrsonnet_evaluator::obj::ObjectAssertion,jrsonnet_evaluator::obj::ObjectCore,jrsonnet_evaluator::obj::OmitFieldsCore,jrsonnet_evaluator::obj::Unbound,jrsonnet_evaluator::obj::alloc_obj,jrsonnet_evaluator::obj::oop::LocalObjBuilder,jrsonnet_evaluator::obj::oop::ValueBuilder,jrsonnet_evaluator::obj::static_shape::StaticShapeOopObject,jrsonnet_evaluator::owned::Arr,jrsonnet_evaluator::owned::Func,jrsonnet_evaluator::owned::FuncInner,jrsonnet_evaluator::owned::MemberBuilder,jrsonnet_evaluator::owned::MemberTarget,jrsonnet_evaluator::owned::Obj,jrsonnet_evaluator::owned::ObjBuilder,jrsonnet_evaluator::owned::PendingField,jrsonnet_evaluator::owned::Val,jrsonnet_evaluator::owned::apply_tla,jrsonnet_evaluator::parse_jsonnet,jrsonnet_evaluator::stdlib::format::format_arr,jrsonnet_evaluator::stdlib::format::format_code,jrsonnet_evaluator::stdlib::format::format_obj,jrsonnet_evaluator::stdlib::format::get_dotted_field,jrsonnet_evaluator::stdlib::format::parse_codes,jrsonnet_evaluator::stdlib::std_format,jrsonnet_evaluator::tla::TlaArg,jrsonnet_evaluator::tla::apply_tla_in,jrsonnet_evaluator::typed::conversions::Codepoint,jrsonnet_evaluator::typed::conversions::FromUntyped,jrsonnet_evaluator::typed::conversions::IntoUntyped,jrsonnet_evaluator::val::HeapThunk,jrsonnet_evaluator::val::HeapVal,jrsonnet_evaluator::val::IndexableVal,jrsonnet_evaluator::val::LocalVal,jrsonnet_evaluator::val::ThunkRead,jrsonnet_evaluator::val::ThunkValue,jrsonnet_evaluator::val::_,jrsonnet_evaluator::val::equals,jrsonnet_evaluator::val::is_function_like,jrsonnet_evaluator::val::primitive_equals,jrsonnet_evaluator::with_state",
+      "message": "140 things know each other in a circle, across 23 modules",
+      "notes": [
+        "members: jrsonnet_evaluator::EvaluationStateInternals, jrsonnet_evaluator::FileData, jrsonnet_evaluator::NestedStateGuard, jrsonnet_evaluator::PreparedSnippet, jrsonnet_evaluator::State, jrsonnet_evaluator::StateBuilder, jrsonnet_evaluator::arr::HeapArr, +133 more",
+        "written in: jrsonnet_evaluator, jrsonnet_evaluator::arr, jrsonnet_evaluator::arr::spec, jrsonnet_evaluator::ctx, jrsonnet_evaluator::error, jrsonnet_evaluator::evaluate, jrsonnet_evaluator::evaluate::compspec, +16 more",
+        "crates/jrsonnet-evaluator/src/lib.rs:210:1: `jrsonnet_evaluator::EvaluationStateInternals` knows `jrsonnet_evaluator::FileData` by 1 item: FileData",
+        "crates/jrsonnet-evaluator/src/lib.rs:215:1: `jrsonnet_evaluator::EvaluationStateInternals` knows `jrsonnet_evaluator::import::ImportResolver` by 1 item: ImportResolver",
+        "crates/jrsonnet-evaluator/src/lib.rs:173:1: `jrsonnet_evaluator::FileData` knows `jrsonnet_evaluator::val::HeapVal` by 1 item: HeapVal",
+        "crates/jrsonnet-evaluator/src/lib.rs:233:1: `jrsonnet_evaluator::NestedStateGuard` knows `jrsonnet_evaluator::State` by 1 item: State",
+        "crates/jrsonnet-evaluator/src/lib.rs:479:1: `jrsonnet_evaluator::PreparedSnippet` knows `jrsonnet_evaluator::val::HeapThunk` by 1 item: HeapThunk",
+        "crates/jrsonnet-evaluator/src/lib.rs:264:1: `jrsonnet_evaluator::State` knows `jrsonnet_evaluator::NestedStateGuard` by 1 item: NestedStateGuard",
+        "crates/jrsonnet-evaluator/src/lib.rs:268:1: `jrsonnet_evaluator::State` knows `jrsonnet_evaluator::error::Result` by 1 item: Result; also at crates/jrsonnet-evaluator/src/owned.rs:700:1",
+        "and 466 more ties"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/lib.rs",
+      "line": 210
+    },
+    {
+      "lint": "tangle",
+      "key": "jrsonnet_evaluator::analyze::FrameAlloc,jrsonnet_evaluator::analyze::analyze,jrsonnet_evaluator::analyze::analyze_arr_comp,jrsonnet_evaluator::analyze::analyze_assert,jrsonnet_evaluator::analyze::analyze_bind_value,jrsonnet_evaluator::analyze::analyze_comp_specs,jrsonnet_evaluator::analyze::analyze_function,jrsonnet_evaluator::analyze::analyze_local_expr,jrsonnet_evaluator::analyze::analyze_obj_body,jrsonnet_evaluator::analyze::analyze_obj_comp,jrsonnet_evaluator::analyze::analyze_obj_members,jrsonnet_evaluator::analyze::go,jrsonnet_evaluator::analyze::process_local_frame",
+      "message": "13 things know each other in a circle, all in `jrsonnet_evaluator::analyze`",
+      "notes": [
+        "members: jrsonnet_evaluator::analyze::FrameAlloc, jrsonnet_evaluator::analyze::analyze, jrsonnet_evaluator::analyze::analyze_arr_comp, jrsonnet_evaluator::analyze::analyze_assert, jrsonnet_evaluator::analyze::analyze_bind_value, jrsonnet_evaluator::analyze::analyze_comp_specs, jrsonnet_evaluator::analyze::analyze_function, +6 more",
+        "crates/jrsonnet-evaluator/src/analyze.rs:577:1: `jrsonnet_evaluator::analyze::FrameAlloc` knows `jrsonnet_evaluator::analyze::analyze` by 1 item: analyze",
+        "crates/jrsonnet-evaluator/src/analyze.rs:1470:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_arr_comp` by 1 item: analyze_arr_comp",
+        "crates/jrsonnet-evaluator/src/analyze.rs:1493:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_assert` by 1 item: analyze_assert",
+        "crates/jrsonnet-evaluator/src/analyze.rs:1551:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_function` by 1 item: analyze_function",
+        "crates/jrsonnet-evaluator/src/analyze.rs:1497:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_local_expr` by 1 item: analyze_local_expr",
+        "crates/jrsonnet-evaluator/src/analyze.rs:1471:1: `jrsonnet_evaluator::analyze::analyze` knows `jrsonnet_evaluator::analyze::analyze_obj_body` by 1 item: analyze_obj_body",
+        "crates/jrsonnet-evaluator/src/analyze.rs:1977:1: `jrsonnet_evaluator::analyze::analyze_arr_comp` knows `jrsonnet_evaluator::analyze::analyze` by 1 item: analyze",
+        "and 23 more ties"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "line": 577
+    },
+    {
+      "lint": "tangle",
+      "key": "jrsonnet_evaluator::analyze::LArgsDesc,jrsonnet_evaluator::analyze::LArrComp,jrsonnet_evaluator::analyze::LAssertStmt,jrsonnet_evaluator::analyze::LBind,jrsonnet_evaluator::analyze::LCompSpec,jrsonnet_evaluator::analyze::LExpr,jrsonnet_evaluator::analyze::LFieldMember,jrsonnet_evaluator::analyze::LFieldName,jrsonnet_evaluator::analyze::LFunction,jrsonnet_evaluator::analyze::LIndexPart,jrsonnet_evaluator::analyze::LLocalExpr,jrsonnet_evaluator::analyze::LObjAsserts,jrsonnet_evaluator::analyze::LObjBody,jrsonnet_evaluator::analyze::LObjComp,jrsonnet_evaluator::analyze::LObjMembers,jrsonnet_evaluator::analyze::LObjStaticMembers,jrsonnet_evaluator::analyze::LParam,jrsonnet_evaluator::analyze::LSliceExpr,jrsonnet_evaluator::lir::Code,jrsonnet_evaluator::lir::DebugExpr,jrsonnet_evaluator::lir::ExprId,jrsonnet_evaluator::lir::with_debug_code",
+      "message": "22 things know each other in a circle, across 2 modules",
+      "notes": [
+        "members: jrsonnet_evaluator::analyze::LArgsDesc, jrsonnet_evaluator::analyze::LArrComp, jrsonnet_evaluator::analyze::LAssertStmt, jrsonnet_evaluator::analyze::LBind, jrsonnet_evaluator::analyze::LCompSpec, jrsonnet_evaluator::analyze::LExpr, jrsonnet_evaluator::analyze::LFieldMember, +15 more",
+        "written in: jrsonnet_evaluator::analyze, jrsonnet_evaluator::lir",
+        "crates/jrsonnet-evaluator/src/analyze.rs:340:1: `jrsonnet_evaluator::analyze::LArgsDesc` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId",
+        "crates/jrsonnet-evaluator/src/analyze.rs:446:1: `jrsonnet_evaluator::analyze::LArrComp` knows `jrsonnet_evaluator::analyze::LCompSpec` by 1 item: LCompSpec",
+        "crates/jrsonnet-evaluator/src/analyze.rs:445:1: `jrsonnet_evaluator::analyze::LArrComp` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId",
+        "crates/jrsonnet-evaluator/src/analyze.rs:347:1: `jrsonnet_evaluator::analyze::LAssertStmt` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId",
+        "crates/jrsonnet-evaluator/src/analyze.rs:250:1: `jrsonnet_evaluator::analyze::LBind` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId",
+        "crates/jrsonnet-evaluator/src/analyze.rs:451:1: `jrsonnet_evaluator::analyze::LCompSpec` knows `jrsonnet_evaluator::lir::ExprId` by 1 item: ExprId",
+        "crates/jrsonnet-evaluator/src/analyze.rs:199:1: `jrsonnet_evaluator::analyze::LExpr` knows `jrsonnet_evaluator::analyze::LArgsDesc` by 1 item: LArgsDesc",
+        "and 37 more ties"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "line": 340
+    },
+    {
+      "lint": "tangle",
+      "key": "jrsonnet_gc::backend::blocks::alloc_large,jrsonnet_gc::backend::blocks::base_of,jrsonnet_gc::backend::blocks::cell,jrsonnet_gc::backend::blocks::free_large,jrsonnet_gc::backend::blocks::granule_of,jrsonnet_gc::backend::blocks::index_of,jrsonnet_gc::backend::blocks::large_marked,jrsonnet_gc::backend::blocks::mark,jrsonnet_gc::backend::blocks::owner,jrsonnet_gc::backend::blocks::unmark_large,jrsonnet_gc::backend::blocks::young_bump,jrsonnet_gc::backend::marksweep::MarkSweep,jrsonnet_gc::backend::marksweep::POISONED,jrsonnet_gc::backend::marksweep::poisoned_trace,jrsonnet_gc::barrier::CellEpoch,jrsonnet_gc::barrier::CellTrace,jrsonnet_gc::barrier::RememberedCell,jrsonnet_gc::barrier::remember,jrsonnet_gc::barrier::trace_cell,jrsonnet_gc::buffer::BufHead,jrsonnet_gc::buffer::DATA_OFFSET,jrsonnet_gc::buffer::GcAlloc,jrsonnet_gc::buffer::VTABLE,jrsonnet_gc::buffer::alloc,jrsonnet_gc::buffer::data,jrsonnet_gc::buffer::init,jrsonnet_gc::buffer::layout,jrsonnet_gc::buffer::shrink,jrsonnet_gc::buffer::size,jrsonnet_gc::buffer::size_of_buffer,jrsonnet_gc::build::Builder,jrsonnet_gc::cells::GcCellVec,jrsonnet_gc::cells::assert_no_cells,jrsonnet_gc::cells::trace_dirty,jrsonnet_gc::gcbox::DropFn,jrsonnet_gc::gcbox::DynCoerce,jrsonnet_gc::gcbox::DynPointee,jrsonnet_gc::gcbox::DynVTable,jrsonnet_gc::gcbox::GcBox,jrsonnet_gc::gcbox::GcPointee,jrsonnet_gc::gcbox::Header,jrsonnet_gc::gcbox::RawGc,jrsonnet_gc::gcbox::SizeFn,jrsonnet_gc::gcbox::TraceFn,jrsonnet_gc::gcbox::VTable,jrsonnet_gc::global::GlobalSlab,jrsonnet_gc::heap::HeapInner,jrsonnet_gc::heap::NoGcGuard,jrsonnet_gc::member::Member,jrsonnet_gc::root::RootClone,jrsonnet_gc::root::Rootable,jrsonnet_gc::scope::IntoHeap,jrsonnet_gc::scope::Local,jrsonnet_gc::scope::ParentRef,jrsonnet_gc::scope::Scope,jrsonnet_gc::slice::GcSlice,jrsonnet_gc::slots::InlineSlots,jrsonnet_gc::slots::drop_slots,jrsonnet_gc::slots::size_slots,jrsonnet_gc::slots::trace_dirty,jrsonnet_gc::slots::trace_slots,jrsonnet_gc::thread::current_heap,jrsonnet_gc::trace::Trace,jrsonnet_gc::trace::Visitor",
+      "message": "64 things know each other in a circle, across 16 modules",
+      "notes": [
+        "members: jrsonnet_gc::backend::blocks::alloc_large, jrsonnet_gc::backend::blocks::base_of, jrsonnet_gc::backend::blocks::cell, jrsonnet_gc::backend::blocks::free_large, jrsonnet_gc::backend::blocks::granule_of, jrsonnet_gc::backend::blocks::index_of, jrsonnet_gc::backend::blocks::large_marked, +57 more",
+        "written in: jrsonnet_gc::backend::blocks, jrsonnet_gc::backend::marksweep, jrsonnet_gc::barrier, jrsonnet_gc::buffer, jrsonnet_gc::build, jrsonnet_gc::cells, jrsonnet_gc::gcbox, +9 more",
+        "crates/jrsonnet-gc/src/backend/blocks.rs:266:1: `jrsonnet_gc::backend::blocks::alloc_large` knows `jrsonnet_gc::gcbox::RawGc` by 1 item: RawGc",
+        "crates/jrsonnet-gc/src/backend/blocks.rs:197:1: `jrsonnet_gc::backend::blocks::cell` knows `jrsonnet_gc::gcbox::Header` by 1 item: Header",
+        "crates/jrsonnet-gc/src/backend/blocks.rs:191:1: `jrsonnet_gc::backend::blocks::cell` knows `jrsonnet_gc::gcbox::RawGc` by 1 item: RawGc",
+        "crates/jrsonnet-gc/src/backend/blocks.rs:293:1: `jrsonnet_gc::backend::blocks::free_large` knows `jrsonnet_gc::backend::blocks::base_of` by 1 item: base_of",
+        "crates/jrsonnet-gc/src/backend/blocks.rs:292:1: `jrsonnet_gc::backend::blocks::free_large` knows `jrsonnet_gc::gcbox::RawGc` by 1 item: RawGc",
+        "crates/jrsonnet-gc/src/backend/blocks.rs:285:1: `jrsonnet_gc::backend::blocks::large_marked` knows `jrsonnet_gc::backend::blocks::base_of` by 1 item: base_of",
+        "crates/jrsonnet-gc/src/backend/blocks.rs:284:1: `jrsonnet_gc::backend::blocks::large_marked` knows `jrsonnet_gc::gcbox::RawGc` by 1 item: RawGc",
+        "and 195 more ties"
+      ],
+      "file": "crates/jrsonnet-gc/src/backend/blocks.rs",
+      "line": 266
+    },
+    {
+      "lint": "tangle",
+      "key": "jrsonnet_ir::expr::ArgsDesc,jrsonnet_ir::expr::AssertExpr,jrsonnet_ir::expr::AssertStmt,jrsonnet_ir::expr::BinaryOp,jrsonnet_ir::expr::BindSpec,jrsonnet_ir::expr::CompSpec,jrsonnet_ir::expr::Expr,jrsonnet_ir::expr::ExprParam,jrsonnet_ir::expr::ExprParams,jrsonnet_ir::expr::FieldMember,jrsonnet_ir::expr::FieldName,jrsonnet_ir::expr::ForSpecData,jrsonnet_ir::expr::IfElse,jrsonnet_ir::expr::IfSpecData,jrsonnet_ir::expr::IndexPart,jrsonnet_ir::expr::ObjBody,jrsonnet_ir::expr::ObjComp,jrsonnet_ir::expr::ObjMembers,jrsonnet_ir::expr::Slice,jrsonnet_ir::expr::SliceDesc",
+      "message": "20 things know each other in a circle, all in `jrsonnet_ir::expr`",
+      "notes": [
+        "members: jrsonnet_ir::expr::ArgsDesc, jrsonnet_ir::expr::AssertExpr, jrsonnet_ir::expr::AssertStmt, jrsonnet_ir::expr::BinaryOp, jrsonnet_ir::expr::BindSpec, jrsonnet_ir::expr::CompSpec, jrsonnet_ir::expr::Expr, +13 more",
+        "crates/jrsonnet-ir/src/expr.rs:262:1: `jrsonnet_ir::expr::ArgsDesc` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr",
+        "crates/jrsonnet-ir/src/expr.rs:550:1: `jrsonnet_ir::expr::AssertExpr` knows `jrsonnet_ir::expr::AssertStmt` by 1 item: AssertStmt",
+        "crates/jrsonnet-ir/src/expr.rs:552:1: `jrsonnet_ir::expr::AssertExpr` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr",
+        "crates/jrsonnet-ir/src/expr.rs:65:1: `jrsonnet_ir::expr::AssertStmt` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr",
+        "crates/jrsonnet-ir/src/expr.rs:563:1: `jrsonnet_ir::expr::BinaryOp` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr",
+        "crates/jrsonnet-ir/src/expr.rs:381:1: `jrsonnet_ir::expr::BindSpec` knows `jrsonnet_ir::expr::Expr` by 1 item: Expr",
+        "crates/jrsonnet-ir/src/expr.rs:388:1: `jrsonnet_ir::expr::BindSpec` knows `jrsonnet_ir::expr::ExprParams` by 1 item: ExprParams",
+        "and 34 more ties"
+      ],
+      "file": "crates/jrsonnet-ir/src/expr.rs",
+      "line": 262
+    },
+    {
+      "lint": "tangle",
+      "key": "jrsonnet_ir_parser::args,jrsonnet_ir_parser::assert_stmt,jrsonnet_ir_parser::bind,jrsonnet_ir_parser::compspecs,jrsonnet_ir_parser::expr,jrsonnet_ir_parser::expr_basic,jrsonnet_ir_parser::expr_bp,jrsonnet_ir_parser::expr_suffix,jrsonnet_ir_parser::field,jrsonnet_ir_parser::field_name,jrsonnet_ir_parser::for_spec,jrsonnet_ir_parser::if_else,jrsonnet_ir_parser::if_spec_data,jrsonnet_ir_parser::member,jrsonnet_ir_parser::objinside,jrsonnet_ir_parser::params,jrsonnet_ir_parser::slice_desc",
+      "message": "17 things know each other in a circle, all in `jrsonnet_ir_parser`",
+      "notes": [
+        "members: jrsonnet_ir_parser::args, jrsonnet_ir_parser::assert_stmt, jrsonnet_ir_parser::bind, jrsonnet_ir_parser::compspecs, jrsonnet_ir_parser::expr, jrsonnet_ir_parser::expr_basic, jrsonnet_ir_parser::expr_bp, +10 more",
+        "crates/jrsonnet-ir-parser/src/lib.rs:477:1: `jrsonnet_ir_parser::args` knows `jrsonnet_ir_parser::expr` by 1 item: expr",
+        "crates/jrsonnet-ir-parser/src/lib.rs:268:1: `jrsonnet_ir_parser::assert_stmt` knows `jrsonnet_ir_parser::expr` by 1 item: expr",
+        "crates/jrsonnet-ir-parser/src/lib.rs:519:1: `jrsonnet_ir_parser::bind` knows `jrsonnet_ir_parser::expr` by 1 item: expr",
+        "crates/jrsonnet-ir-parser/src/lib.rs:513:1: `jrsonnet_ir_parser::bind` knows `jrsonnet_ir_parser::params` by 1 item: params",
+        "crates/jrsonnet-ir-parser/src/lib.rs:628:1: `jrsonnet_ir_parser::compspecs` knows `jrsonnet_ir_parser::for_spec` by 1 item: for_spec",
+        "crates/jrsonnet-ir-parser/src/lib.rs:633:1: `jrsonnet_ir_parser::compspecs` knows `jrsonnet_ir_parser::if_spec_data` by 1 item: if_spec_data",
+        "crates/jrsonnet-ir-parser/src/lib.rs:1077:1: `jrsonnet_ir_parser::expr` knows `jrsonnet_ir_parser::expr_bp` by 1 item: expr_bp",
+        "and 28 more ties"
+      ],
+      "file": "crates/jrsonnet-ir-parser/src/lib.rs",
+      "line": 477
+    },
+    {
+      "lint": "tangle",
+      "key": "jrsonnet_rowan_parser::generated::nodes::Arg,jrsonnet_rowan_parser::generated::nodes::ArgsDesc,jrsonnet_rowan_parser::generated::nodes::Assertion,jrsonnet_rowan_parser::generated::nodes::Bind,jrsonnet_rowan_parser::generated::nodes::BindDestruct,jrsonnet_rowan_parser::generated::nodes::BindFunction,jrsonnet_rowan_parser::generated::nodes::CompSpec,jrsonnet_rowan_parser::generated::nodes::Destruct,jrsonnet_rowan_parser::generated::nodes::DestructArray,jrsonnet_rowan_parser::generated::nodes::DestructArrayElement,jrsonnet_rowan_parser::generated::nodes::DestructArrayPart,jrsonnet_rowan_parser::generated::nodes::DestructObject,jrsonnet_rowan_parser::generated::nodes::DestructObjectField,jrsonnet_rowan_parser::generated::nodes::Expr,jrsonnet_rowan_parser::generated::nodes::ExprArray,jrsonnet_rowan_parser::generated::nodes::ExprArrayComp,jrsonnet_rowan_parser::generated::nodes::ExprBase,jrsonnet_rowan_parser::generated::nodes::ExprBinary,jrsonnet_rowan_parser::generated::nodes::ExprError,jrsonnet_rowan_parser::generated::nodes::ExprFunction,jrsonnet_rowan_parser::generated::nodes::ExprIfThenElse,jrsonnet_rowan_parser::generated::nodes::ExprObjExtend,jrsonnet_rowan_parser::generated::nodes::ExprObject,jrsonnet_rowan_parser::generated::nodes::ExprParened,jrsonnet_rowan_parser::generated::nodes::ExprUnary,jrsonnet_rowan_parser::generated::nodes::FalseExpr,jrsonnet_rowan_parser::generated::nodes::FieldName,jrsonnet_rowan_parser::generated::nodes::FieldNameDynamic,jrsonnet_rowan_parser::generated::nodes::ForObjSpec,jrsonnet_rowan_parser::generated::nodes::ForSpec,jrsonnet_rowan_parser::generated::nodes::IfSpec,jrsonnet_rowan_parser::generated::nodes::Member,jrsonnet_rowan_parser::generated::nodes::MemberAssertStmt,jrsonnet_rowan_parser::generated::nodes::MemberBindStmt,jrsonnet_rowan_parser::generated::nodes::MemberComp,jrsonnet_rowan_parser::generated::nodes::MemberFieldMethod,jrsonnet_rowan_parser::generated::nodes::MemberFieldNormal,jrsonnet_rowan_parser::generated::nodes::ObjBody,jrsonnet_rowan_parser::generated::nodes::ObjBodyComp,jrsonnet_rowan_parser::generated::nodes::ObjBodyMemberList,jrsonnet_rowan_parser::generated::nodes::ObjLocal,jrsonnet_rowan_parser::generated::nodes::Param,jrsonnet_rowan_parser::generated::nodes::ParamsDesc,jrsonnet_rowan_parser::generated::nodes::SliceDesc,jrsonnet_rowan_parser::generated::nodes::SliceDescEnd,jrsonnet_rowan_parser::generated::nodes::SliceDescStep,jrsonnet_rowan_parser::generated::nodes::Stmt,jrsonnet_rowan_parser::generated::nodes::StmtAssert,jrsonnet_rowan_parser::generated::nodes::StmtLocal,jrsonnet_rowan_parser::generated::nodes::Suffix,jrsonnet_rowan_parser::generated::nodes::SuffixApply,jrsonnet_rowan_parser::generated::nodes::SuffixIndexExpr,jrsonnet_rowan_parser::generated::nodes::SuffixSlice,jrsonnet_rowan_parser::generated::nodes::TrueExpr",
+      "message": "54 things know each other in a circle, all in `jrsonnet_rowan_parser::generated::nodes`",
+      "notes": [
+        "members: jrsonnet_rowan_parser::generated::nodes::Arg, jrsonnet_rowan_parser::generated::nodes::ArgsDesc, jrsonnet_rowan_parser::generated::nodes::Assertion, jrsonnet_rowan_parser::generated::nodes::Bind, jrsonnet_rowan_parser::generated::nodes::BindDestruct, jrsonnet_rowan_parser::generated::nodes::BindFunction, jrsonnet_rowan_parser::generated::nodes::CompSpec, +47 more",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:483:1: `jrsonnet_rowan_parser::generated::nodes::Arg` knows `jrsonnet_rowan_parser::generated::nodes::Expr` by 1 item: Expr",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:141:1: `jrsonnet_rowan_parser::generated::nodes::ArgsDesc` knows `jrsonnet_rowan_parser::generated::nodes::Arg` by 1 item: Arg",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:186:1: `jrsonnet_rowan_parser::generated::nodes::Assertion` knows `jrsonnet_rowan_parser::generated::nodes::Expr` by 1 item: Expr",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:701:1: `jrsonnet_rowan_parser::generated::nodes::BindDestruct` knows `jrsonnet_rowan_parser::generated::nodes::Destruct` by 1 item: Destruct",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:707:1: `jrsonnet_rowan_parser::generated::nodes::BindDestruct` knows `jrsonnet_rowan_parser::generated::nodes::Expr` by 1 item: Expr",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:726:1: `jrsonnet_rowan_parser::generated::nodes::BindFunction` knows `jrsonnet_rowan_parser::generated::nodes::Expr` by 1 item: Expr",
+        "crates/jrsonnet-rowan-parser/src/generated/nodes.rs:720:1: `jrsonnet_rowan_parser::generated::nodes::BindFunction` knows `jrsonnet_rowan_parser::generated::nodes::ParamsDesc` by 1 item: ParamsDesc",
+        "and 87 more ties"
+      ],
+      "file": "crates/jrsonnet-rowan-parser/src/generated/nodes.rs",
+      "line": 483
+    },
+    {
+      "lint": "tangle",
+      "key": "jrsonnet_rowan_parser::marker::CompletedMarker,jrsonnet_rowan_parser::marker::Marker,jrsonnet_rowan_parser::parser::Parser,jrsonnet_rowan_parser::parser::assertion,jrsonnet_rowan_parser::parser::bind,jrsonnet_rowan_parser::parser::comma,jrsonnet_rowan_parser::parser::comma_with_alternatives,jrsonnet_rowan_parser::parser::destruct,jrsonnet_rowan_parser::parser::destruct_object_field,jrsonnet_rowan_parser::parser::destruct_rest,jrsonnet_rowan_parser::parser::expr,jrsonnet_rowan_parser::parser::expr_binding_power,jrsonnet_rowan_parser::parser::name,jrsonnet_rowan_parser::parser::param,jrsonnet_rowan_parser::parser::params_desc",
+      "message": "15 things know each other in a circle, across 2 modules",
+      "notes": [
+        "members: jrsonnet_rowan_parser::marker::CompletedMarker, jrsonnet_rowan_parser::marker::Marker, jrsonnet_rowan_parser::parser::Parser, jrsonnet_rowan_parser::parser::assertion, jrsonnet_rowan_parser::parser::bind, jrsonnet_rowan_parser::parser::comma, jrsonnet_rowan_parser::parser::comma_with_alternatives, +8 more",
+        "written in: jrsonnet_rowan_parser::marker, jrsonnet_rowan_parser::parser",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:142:1: `jrsonnet_rowan_parser::parser::Parser` knows `jrsonnet_rowan_parser::marker::CompletedMarker` by 1 item: CompletedMarker",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:104:1: `jrsonnet_rowan_parser::parser::Parser` knows `jrsonnet_rowan_parser::parser::expr` by 1 item: expr",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:458:1: `jrsonnet_rowan_parser::parser::assertion` knows `jrsonnet_rowan_parser::marker::Marker` by 1 item: Marker::complete",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:453:1: `jrsonnet_rowan_parser::parser::assertion` knows `jrsonnet_rowan_parser::parser::expr` by 1 item: expr",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:858:1: `jrsonnet_rowan_parser::parser::bind` knows `jrsonnet_rowan_parser::marker::Marker` by 1 item: Marker::complete",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:867:1: `jrsonnet_rowan_parser::parser::bind` knows `jrsonnet_rowan_parser::parser::destruct` by 1 item: destruct",
+        "crates/jrsonnet-rowan-parser/src/parser.rs:857:1: `jrsonnet_rowan_parser::parser::bind` knows `jrsonnet_rowan_parser::parser::expr` by 1 item: expr",
+        "and 45 more ties"
+      ],
+      "file": "crates/jrsonnet-rowan-parser/src/parser.rs",
+      "line": 142
+    },
+    {
+      "lint": "field-leak",
+      "key": "jrsonnet_evaluator::analyze::AnalysisStack::closure_stack",
+      "message": "`AnalysisStack::closure_stack` is known outside `AnalysisStack`: 4 places in 1 module",
+      "notes": [
+        "crates/jrsonnet-evaluator/src/analyze.rs:2029:1: `jrsonnet_evaluator::analyze::go`",
+        "crates/jrsonnet-evaluator/src/analyze.rs:2088:1: `jrsonnet_evaluator::analyze::go`",
+        "crates/jrsonnet-evaluator/src/analyze.rs:2157:1: `jrsonnet_evaluator::analyze::analyze_comp_specs`",
+        "crates/jrsonnet-evaluator/src/analyze.rs:2196:1: `jrsonnet_evaluator::analyze::analyze_root`"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "line": 2029
+    },
+    {
+      "lint": "field-leak",
+      "key": "jrsonnet_evaluator::analyze::AnalysisStack::code",
+      "message": "`AnalysisStack::code` is known outside `AnalysisStack`: 2 places in 1 module",
+      "notes": [
+        "crates/jrsonnet-evaluator/src/analyze.rs:1734:1: `jrsonnet_evaluator::analyze::analyze_function`",
+        "crates/jrsonnet-evaluator/src/analyze.rs:2201:1: `jrsonnet_evaluator::analyze::analyze_root`"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "line": 1734
+    },
+    {
+      "lint": "field-leak",
+      "key": "jrsonnet_evaluator::analyze::AnalysisStack::local_by_name",
+      "message": "`AnalysisStack::local_by_name` is known outside `AnalysisStack`: 1 place in 1 module",
+      "notes": [
+        "crates/jrsonnet-evaluator/src/analyze.rs:494:1: `jrsonnet_evaluator::analyze::FrameAlloc::define_local`"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "line": 494
+    },
+    {
+      "lint": "field-leak",
+      "key": "jrsonnet_evaluator::analyze::AnalysisStack::local_defs",
+      "message": "`AnalysisStack::local_defs` is known outside `AnalysisStack`: 4 places in 1 module",
+      "notes": [
+        "crates/jrsonnet-evaluator/src/analyze.rs:505:1: `jrsonnet_evaluator::analyze::FrameAlloc::define_local`",
+        "crates/jrsonnet-evaluator/src/analyze.rs:640:1: `jrsonnet_evaluator::analyze::PendingInit::record_spec_init`",
+        "crates/jrsonnet-evaluator/src/analyze.rs:652:1: `jrsonnet_evaluator::analyze::PendingInit::record_spec_init`",
+        "crates/jrsonnet-evaluator/src/analyze.rs:2184:1: `jrsonnet_evaluator::analyze::analyze_root`"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "line": 505
+    },
+    {
+      "lint": "field-leak",
+      "key": "jrsonnet_evaluator::typed::TypeLocError::1",
+      "message": "`TypeLocError::1` is known outside `TypeLocError`: 1 place in 1 module",
+      "notes": [
+        "crates/jrsonnet-evaluator/src/typed/mod.rs:98:1: `jrsonnet_evaluator::typed::push_type_description`"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/typed/mod.rs",
+      "line": 98
+    },
+    {
+      "lint": "field-leak",
+      "key": "jrsonnet_gc::heap::HeapInner::globals",
+      "message": "`HeapInner::globals` is known outside `HeapInner`: 2 places in 1 module",
+      "notes": [
+        "crates/jrsonnet-gc/src/global.rs:103:1: `jrsonnet_gc::global::Global::check`, through `HeapInner::globals`",
+        "crates/jrsonnet-gc/src/global.rs:121:1: `jrsonnet_gc::global::Global::try_root`, through `HeapInner::globals`"
+      ],
+      "file": "crates/jrsonnet-gc/src/global.rs",
+      "line": 103
+    },
+    {
+      "lint": "field-leak",
+      "key": "jrsonnet_gc::slots::InlineSlots::head",
+      "message": "`InlineSlots::head` is known outside `InlineSlots`: 1 place in 1 module",
+      "notes": [
+        "crates/jrsonnet-evaluator/src/ctx.rs:192:1: `jrsonnet_evaluator::ctx::heap_slot`, through `InlineSlots::head`"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/ctx.rs",
+      "line": 192
+    },
+    {
+      "lint": "field-leak",
+      "key": "xtask::sourcegen::kinds::KindsSrc::nodes",
+      "message": "`KindsSrc::nodes` is known outside `KindsSrc`: 1 place in 1 module",
+      "notes": [
+        "xtask/src/sourcegen/mod.rs:127:1: `xtask::sourcegen::generate_syntax_kinds`"
+      ],
+      "file": "xtask/src/sourcegen/mod.rs",
+      "line": 127
+    },
+    {
+      "lint": "shallow-module",
+      "key": "jrsonnet_gc::thread",
+      "message": "`jrsonnet_gc::thread` is shallow: it shows 10 of its 16 functions",
+      "notes": [
+        "shows 9 things: ThreadHeapState, collect, current_heap, current_or_new_heap, install_owned, leak_on_exit, release_owned, +2 more"
+      ],
+      "file": "crates/jrsonnet-gc/src/thread.rs",
+      "line": 1
+    },
+    {
+      "lint": "shallow-module",
+      "key": "jrsonnet_stdlib::manifest",
+      "message": "`jrsonnet_stdlib::manifest` is shallow: it shows 22 of its 44 functions",
+      "notes": [
+        "shows 13 things: YamlFormat, IniFormat, TomlFormat, XmlJsonmlFormat, PythonFormat, PythonVarsFormat, builtin_escape_string_json, +6 more"
+      ],
+      "file": "crates/jrsonnet-stdlib/src/manifest/mod.rs",
+      "line": 1
+    },
+    {
+      "lint": "wide-directory",
+      "key": "crates/jrsonnet-evaluator/src/",
+      "message": "`crates/jrsonnet-evaluator/src/` is wide: it holds 21 files and directories, more than 15",
+      "notes": [
+        "13 files: analyze.rs, async_import.rs, ctx.rs, error.rs, gc.rs, import.rs, lib.rs, +6 more",
+        "8 directories: arr/, evaluate/, function/, integrations/, obj/, stdlib/, trace/, +1 more"
+      ],
+      "file": "crates/jrsonnet-evaluator/src/lib.rs",
+      "line": 1
+    },
+    {
+      "lint": "wide-directory",
+      "key": "crates/jrsonnet-gc/src/",
+      "message": "`crates/jrsonnet-gc/src/` is wide: it holds 19 files and directories, more than 15",
+      "notes": [
+        "18 files: barrier.rs, buffer.rs, build.rs, cells.rs, gcbox.rs, global.rs, heap.rs, +11 more",
+        "1 directory: backend/"
+      ],
+      "file": "crates/jrsonnet-gc/src/lib.rs",
+      "line": 1
+    },
+    {
+      "lint": "wide-directory",
+      "key": "crates/jrsonnet-stdlib/src/",
+      "message": "`crates/jrsonnet-stdlib/src/` is wide: it holds 16 files and directories, more than 15",
+      "notes": [
+        "15 files: arrays.rs, compat.rs, encoding.rs, hash.rs, keyf.rs, lib.rs, math.rs, +8 more",
+        "1 directory: manifest/"
+      ],
+      "file": "crates/jrsonnet-stdlib/src/lib.rs",
+      "line": 1
+    },
+    {
+      "lint": "long-file",
+      "key": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "message": "`crates/jrsonnet-evaluator/src/analyze.rs` is long: it has 2404 lines, more than 2000",
+      "notes": [],
+      "file": "crates/jrsonnet-evaluator/src/analyze.rs",
+      "line": 1
+    },
+    {
+      "lint": "long-file",
+      "key": "crates/jrsonnet-rowan-parser/src/generated/nodes.rs",
+      "message": "`crates/jrsonnet-rowan-parser/src/generated/nodes.rs` is long: it has 3134 lines, more than 2000",
+      "notes": [],
+      "file": "crates/jrsonnet-rowan-parser/src/generated/nodes.rs",
+      "line": 1
+    }
+  ]
+}

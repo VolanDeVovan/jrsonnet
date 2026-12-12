@@ -222,11 +222,14 @@ impl LocalId {
 	/// otherwise the count is truncated to the low 32 bits.
 	#[inline]
 	fn count(n: usize) -> u32 {
+		#[allow(
+			clippy::cast_possible_truncation,
+			reason = "locals of one file never exceed 4g"
+		)]
 		if cfg!(debug_assertions) {
 			u32::try_from(n).expect("4g hard limit")
 		} else {
-			// Masked value always fits, the fallback is unreachable.
-			u32::try_from(n & 0xffff_ffff).unwrap_or(u32::MAX)
+			n as u32
 		}
 	}
 }

@@ -2,7 +2,6 @@
 
 use event::Sink;
 use generated::nodes::{SourceFile, Trivia};
-use parser::Parser;
 pub use rowan;
 
 mod ast;
@@ -30,9 +29,7 @@ pub fn parse(input: &str) -> (SourceFile, Vec<LocatedSyntaxError>) {
 		.map(|l| l.kind)
 		.filter(|k| !Trivia::can_cast(*k))
 		.collect();
-	let mut parser = Parser::new(kinds);
-	grammar::source_file(&mut parser);
-	let events = parser.finish();
+	let events = grammar::parse(kinds);
 	let sink = Sink::new(events, &lexemes);
 
 	let parse = sink.finish();

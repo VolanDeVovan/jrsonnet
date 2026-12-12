@@ -1,16 +1,24 @@
 use std::cell::Cell;
 
 use crate::{
-	AstToken,
+	AstToken, SyntaxKind,
 	SyntaxKind::*,
 	T, TS,
+	event::Event,
 	nodes::{BinaryOperatorKind, Literal, Number, Text, UnaryOperatorKind},
 	parser::{CompletedMarker, Parser},
 	syntax_error::ExpectedSyntax,
 	token_set::SyntaxKindSet,
 };
 
-pub(crate) fn source_file(p: &mut Parser) {
+/// Parses the whole token stream as a jsonnet source file.
+pub(crate) fn parse(kinds: Vec<SyntaxKind>) -> Vec<Event> {
+	let mut p = Parser::new(kinds);
+	source_file(&mut p);
+	p.finish()
+}
+
+fn source_file(p: &mut Parser) {
 	let m = p.start();
 	expr(p);
 	if !p.at(EOF) {

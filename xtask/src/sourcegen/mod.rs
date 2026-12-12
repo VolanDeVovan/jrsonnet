@@ -90,7 +90,7 @@ pub fn generate_ungrammar() -> Result<()> {
 	ensure_file_contents(
 		&PathBuf::from(concat!(
 			env!("CARGO_MANIFEST_DIR"),
-			"/../crates/jrsonnet-rowan-parser/src/generated/syntax_kinds.rs",
+			"/../crates/jrsonnet-rowan-parser/src/syntax_kinds.rs",
 		)),
 		&syntax_kinds,
 	);

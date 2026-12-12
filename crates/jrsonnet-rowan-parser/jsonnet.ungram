@@ -1,5 +1,5 @@
 // This file describes structure of jsonnet source code
-// It is also used to generate files in src/generated
+// It is also used to generate files in src/generated and src/syntax_kinds.rs
 
 // Token names ending with `!` are considered meta, and handled specifically
 

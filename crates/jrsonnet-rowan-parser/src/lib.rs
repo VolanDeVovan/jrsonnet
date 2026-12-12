@@ -14,13 +14,15 @@ mod lex;
 mod parser;
 mod precedence;
 mod syntax_error;
+mod syntax_kinds;
 mod tests;
 mod token_set;
 
 pub use ast::{AstChildren, AstNode, AstToken};
-pub use generated::{nodes, syntax_kinds::SyntaxKind};
+pub use generated::nodes;
 pub use language::*;
 pub use syntax_error::LocatedSyntaxError;
+pub use syntax_kinds::SyntaxKind;
 pub use token_set::SyntaxKindSet;
 
 pub fn parse(input: &str) -> (SourceFile, Vec<LocatedSyntaxError>) {

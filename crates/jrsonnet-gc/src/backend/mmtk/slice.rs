@@ -9,7 +9,7 @@ use mmtk::{
 };
 
 use super::{HEAP_GENERATION, heap_inner};
-use crate::{barrier::RememberedCell, trace::Visitor};
+use crate::{backend::RememberedCell, trace::Visitor};
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct CellSlice {

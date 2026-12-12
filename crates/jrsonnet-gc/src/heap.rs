@@ -12,8 +12,7 @@ use std::{
 };
 
 use crate::{
-	backend::{Backend, BackendOps},
-	barrier::RememberedCell,
+	backend::{Backend, BackendOps, RememberedCell},
 	buffer,
 	gcbox::{RawGc, VTable},
 	global::GlobalSlab,

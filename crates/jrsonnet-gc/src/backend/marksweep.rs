@@ -1,7 +1,7 @@
 use std::{alloc::Layout, cell::Cell, ptr::NonNull};
 
 use super::{
-	BackendOps,
+	BackendOps, RememberedCell,
 	blocks::{
 		self, BLOCK_SIZE, BUMP_START, Block, Bump, CLASS_SIZES, CLASSES, GRANULE, Owner, WORDS,
 		alloc_large, free_block, free_bump, free_large, granule_of, large_marked, new_block,
@@ -9,7 +9,6 @@ use super::{
 	},
 };
 use crate::{
-	barrier::RememberedCell,
 	gcbox::{Header, RawGc, VTable},
 	heap::{Config, HeapError, HeapInner, Stats},
 	trace::Visitor,

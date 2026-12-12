@@ -25,9 +25,8 @@ use mmtk::{
 	vm::{VMBinding, slot::SimpleSlot},
 };
 
-use super::BackendOps;
+use super::{BackendOps, RememberedCell};
 use crate::{
-	barrier::RememberedCell,
 	gcbox::{RawGc, VTable},
 	heap::{Config, HeapError, HeapInner, Stats},
 };

@@ -1,9 +1,9 @@
-use std::alloc::Layout;
+use std::{alloc::Layout, ptr::NonNull};
 
 use crate::{
-	barrier::RememberedCell,
 	gcbox::{RawGc, VTable},
 	heap::{Config, HeapError, HeapInner, Stats},
+	trace::Visitor,
 };
 
 #[cfg(not(feature = "mmtk"))]
@@ -29,6 +29,23 @@ pub const BACKEND: &str = if cfg!(feature = "mmtk") {
 } else {
 	"marksweep"
 };
+
+/// Traces a mutable gc container, whose address was erased to `NonNull<()>`.
+pub(crate) type CellTrace = unsafe fn(NonNull<()>, &mut Visitor<'_>);
+
+/// Entry of the remembered set: a mutable gc container, which was written
+/// since the last collection, see [`BackendOps::remember`].
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct RememberedCell {
+	pub(crate) cell: NonNull<()>,
+	pub(crate) trace: CellTrace,
+}
+
+impl RememberedCell {
+	pub(crate) unsafe fn trace(self, visitor: &mut Visitor<'_>) {
+		unsafe { (self.trace)(self.cell, visitor) }
+	}
+}
 
 pub(crate) trait BackendOps: Sized {
 	const GENERATIONAL: bool = false;

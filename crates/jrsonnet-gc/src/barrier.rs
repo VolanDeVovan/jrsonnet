@@ -1,24 +1,10 @@
 use std::{cell::Cell, ptr::NonNull};
 
 use crate::{
-	backend::{Backend, BackendOps},
+	backend::{Backend, BackendOps, CellTrace, RememberedCell},
 	thread,
 	trace::{Trace, Visitor},
 };
-
-pub(crate) type CellTrace = unsafe fn(NonNull<()>, &mut Visitor<'_>);
-
-#[derive(Clone, Copy, Debug)]
-pub(crate) struct RememberedCell {
-	pub(crate) cell: NonNull<()>,
-	pub(crate) trace: CellTrace,
-}
-
-impl RememberedCell {
-	pub(crate) unsafe fn trace(self, visitor: &mut Visitor<'_>) {
-		unsafe { (self.trace)(self.cell, visitor) }
-	}
-}
 
 unsafe fn trace_cell<C: Trace>(cell: NonNull<()>, visitor: &mut Visitor<'_>) {
 	unsafe { cell.cast::<C>().as_ref() }.trace(visitor);

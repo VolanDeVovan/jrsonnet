@@ -12,10 +12,6 @@ use self::{
 use crate::{
 	Context, Error, HeapContext, LocalObj, LocalObjBuilder, LocalVal, MaybeUnbound,
 	ObjectAssertion, ObjectCore, Result, ResultExt as _, StaticShapeOopObject, SupThis, Unbound,
-	analyze::{
-		ClosureShape, LArgsDesc, LAssertStmt, LExpr, LFieldMember, LFieldName, LIndexPart,
-		LLocalExpr, LObjAsserts, LObjBody, LObjMembers, LObjStaticMembers, LSlot,
-	},
 	arr::LocalArr,
 	bail,
 	error::{ErrorBox, ErrorKind::*, suggest_object_fields},
@@ -24,7 +20,11 @@ use crate::{
 		prepared::{PreparedCall, PreparedFuncVal},
 	},
 	in_frame,
-	lir::{Code, ExprId, HeapLir, Lir, LirExt as _, project_variant},
+	lir::{
+		ClosureShape, Code, ExprId, HeapLir, LArgsDesc, LAssertStmt, LExpr, LFieldMember,
+		LFieldName, LIndexPart, LLocalExpr, LObjAsserts, LObjBody, LObjMembers, LObjStaticMembers,
+		LSlot, Lir, LirExt as _, project_variant,
+	},
 	typed::{BoundedUsize, FromUntyped as _},
 	val::{HeapVal, StrValue, Thunk, ThunkValue},
 	with_state,

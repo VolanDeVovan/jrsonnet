@@ -10,13 +10,15 @@ use self::{
 };
 use crate::{
 	LocalVal, Result, Thunk,
-	analyze::{LDestruct, LExpr, LFunction, LSlot, LVisitor, LocalSlot, visit_lexpr},
 	arr::arridx,
 	ctx::{Context, HeapPackedContextSupThis, PackedContextSupThis},
 	ensure_sufficient_stack,
 	error::Error,
 	evaluate::{destructure::destruct, evaluate, evaluate_trivial, expr_thunk},
-	lir::{Code, ExprId, HeapLir, Lir, LirExt as _},
+	lir::{
+		Code, ExprId, HeapLir, LDestruct, LExpr, LFunction, LSlot, LVisitor, Lir, LirExt as _,
+		LocalSlot, visit_lexpr,
+	},
 	val::HeapVal,
 };
 

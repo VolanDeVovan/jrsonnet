@@ -9,12 +9,11 @@ use jrsonnet_gc::{Local, RootClone as _, Scope, Trace};
 use crate::lir::project_variant;
 use crate::{
 	Context, LocalVal, LocalsFrame, PackedContext, Result, SupThis, Thunk,
-	analyze::{ClosureShape, LBind, LDestruct, LDestructField, LDestructRest, LocalSlot},
 	arr::LocalArr,
 	bail,
 	ctx::HeapPackedContext,
 	evaluate::expr_thunk,
-	lir::{HeapLir, Lir},
+	lir::{ClosureShape, HeapLir, LBind, LDestruct, LDestructField, LDestructRest, Lir, LocalSlot},
 };
 
 #[allow(dead_code, reason = "not dead in exp-destruct")]

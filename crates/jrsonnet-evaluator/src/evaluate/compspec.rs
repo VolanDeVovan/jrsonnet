@@ -9,15 +9,14 @@ use super::{
 };
 use crate::{
 	Context, LocalObj, LocalObjBuilder, LocalVal, Result, Thunk,
-	analyze::{
-		ClosureShape, LArrComp, LBind, LCompSpec, LDestruct, LExpr, LFieldMember, LObjComp, LSlot,
-		LocalSlot,
-	},
 	arr::LocalArr,
 	bail,
 	error::ErrorKind::*,
 	evaluate::{evaluate, evaluate_trivial, expr_thunk},
-	lir::{Lir, LirExt as _, project_variant},
+	lir::{
+		ClosureShape, LArrComp, LBind, LCompSpec, LDestruct, LExpr, LFieldMember, LObjComp, LSlot,
+		Lir, LirExt as _, LocalSlot, project_variant,
+	},
 	val::HeapVal,
 };
 

@@ -9,10 +9,9 @@ use jrsonnet_gc::{
 };
 
 use crate::{
-	HeapOptSupThis, LocalVal, OptSupThis, Result, SupThis, Thunk,
-	analyze::{CaptureSlot, ClosureShape, LSlot, LocalId, LocalSlot},
-	error,
+	HeapOptSupThis, LocalVal, OptSupThis, Result, SupThis, Thunk, error,
 	error::ErrorKind::*,
+	lir::{CaptureSlot, ClosureShape, LSlot, LocalId, LocalSlot},
 	val::HeapThunk,
 };
 

@@ -8,11 +8,10 @@ use jrsonnet_gc::{GcCellVec, GcSlice, IBytes, IStr, Leaf, Member, RootClone, Sco
 use super::{HeapArr, LocalArr, arridx};
 use crate::{
 	Context, HeapContext, HeapObj, LocalObj, LocalObjBuilder, LocalVal, Result, Thunk,
-	analyze::TrivialVal,
 	error::{Error, ErrorBox, ErrorKind::InfiniteRecursionDetected},
 	evaluate::evaluate,
 	function::{CallLocation, HeapPreparedFuncVal, NativeFn, PreparedFuncVal},
-	lir::{ExprId, HeapLir, Lir, LirExt as _},
+	lir::{ExprId, HeapLir, Lir, LirExt as _, TrivialVal},
 	val::{HeapThunk, HeapVal, ThunkValue},
 };
 

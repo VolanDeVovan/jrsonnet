@@ -5,12 +5,11 @@ use jrsonnet_ir::{BinaryOpType, UnaryOpType};
 
 use crate::{
 	Context, LocalVal, Result,
-	analyze::LExpr,
 	arr::LocalArr,
 	bail, error,
 	error::ErrorKind::*,
 	evaluate::evaluate,
-	lir::Lir,
+	lir::{LExpr, Lir},
 	stdlib::std_format,
 	val::{StrValue, equals},
 };

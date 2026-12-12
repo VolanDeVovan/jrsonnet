@@ -1,7 +1,9 @@
 //! Static analysis of jsonnet IR.
 //!
-//! Walks the IR tree and produces a lowered IR (`LExpr`) with named locals resolved to numeric [`LocalId`] and
-//! dependency analysis markers for every expression describing which objects and locals the expression depends on
+//! Walks the IR tree and produces the lowered IR ([`Code`] of [`LExpr`], defined in [`crate::lir`]) plus
+//! diagnostics ([`AnalysisReport`]). Named locals are numbered with [`LocalId`] and resolved to frame/capture
+//! slots, and for every expression the pass computes dependency analysis markers ([`AnalysisResult`])
+//! describing which objects and locals the expression depends on
 //!
 //! ```jsonnet
 //! {
@@ -17,20 +19,25 @@
 use drop_bomb::DropBomb;
 use jrsonnet_gc::{IStr, Leaf};
 use jrsonnet_ir::{
-	ArgsDesc, AssertExpr, AssertStmt, BinaryOp, BinaryOpType, BindSpec, CompSpec, Destruct, Expr,
-	ExprParams, FieldName, ForSpecData, IdentityKind, IfElse, IfSpecData, ImportKind, NumValue,
-	ObjBody, ObjComp, ObjMembers, Slice, SliceDesc, Source, SourceSpan, Span, UnaryOpType,
-	Visibility,
+	ArgsDesc, AssertExpr, AssertStmt, BinaryOp, BindSpec, CompSpec, Destruct, Expr, ExprParams,
+	FieldName, ForSpecData, IdentityKind, IfElse, IfSpecData, ObjBody, ObjComp, ObjMembers, Slice,
+	SliceDesc, Source, SourceSpan, Span,
 	function::{FunctionSignature, ParamDefault, ParamParse},
 };
 use rustc_hash::{FxHashMap, FxHashSet};
 use smallvec::SmallVec;
 
+#[cfg(feature = "exp-destruct")]
+use crate::lir::{LDestructField, LDestructRest};
 use crate::{
-	arr::arridx,
 	error::{format_found, suggest_names},
 	gc::WithCapacityExt as _,
-	lir::{Code, CodeBuilder, ExprId, Spanned},
+	lir::{
+		CaptureSlot, ClosureShape, Code, CodeBuilder, ExprId, LArgsDesc, LArrComp, LAssertStmt,
+		LBind, LCompSpec, LDestruct, LExpr, LFieldMember, LFieldName, LFunction, LIndexPart,
+		LLocalExpr, LObjAsserts, LObjBody, LObjComp, LObjMembers, LObjStaticMembers, LParam,
+		LSliceExpr, LSlot, LocalId, LocalSlot, Spanned,
+	},
 	obj::{ObjFieldFlags, ObjShape, ShapeField, ordering::FieldIndex},
 };
 
@@ -80,32 +87,6 @@ impl AnalysisResult {
 	}
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Leaf)]
-pub struct LocalId(pub u32);
-
-impl LocalId {
-	fn idx(self) -> usize {
-		self.0 as usize
-	}
-	fn defined_before(self, other: Self) -> bool {
-		self.0 < other.0
-	}
-}
-
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Leaf)]
-pub enum LSlot {
-	/// Enclosing frame locals (sibling letrec, params, etc.).
-	Local(LocalSlot),
-	/// Enclosing closure's capture pack.
-	Capture(CaptureSlot),
-}
-
-#[derive(Debug, Leaf)]
-pub struct ClosureShape {
-	pub captures: Box<[LSlot]>,
-	pub n_locals: u16,
-}
-
 struct LocalDefinition {
 	name: IStr,
 	span: Option<Span>,
@@ -145,330 +126,6 @@ impl LocalDefinition {
 			self.used_at_depth = depth;
 		}
 	}
-}
-
-#[derive(Debug, Clone, PartialEq, Eq, Leaf)]
-pub enum TrivialVal {
-	Null,
-	Bool(bool),
-	Num(NumValue),
-	Str(IStr),
-}
-
-impl From<jrsonnet_ir::TrivialVal<'_>> for TrivialVal {
-	fn from(value: jrsonnet_ir::TrivialVal<'_>) -> Self {
-		match value {
-			jrsonnet_ir::TrivialVal::Null => Self::Null,
-			jrsonnet_ir::TrivialVal::Bool(v) => Self::Bool(v),
-			jrsonnet_ir::TrivialVal::Num(v) => Self::Num(v),
-			jrsonnet_ir::TrivialVal::Str(v) => Self::Str(v.into()),
-		}
-	}
-}
-
-#[derive(Debug, Leaf)]
-pub enum LExpr {
-	Slot(LSlot),
-	Trivial(TrivialVal),
-	Arr {
-		shape: ClosureShape,
-		items: Box<[ExprId]>,
-	},
-	ArrConst(Vec<TrivialVal>),
-	ArrComp(Box<LArrComp>),
-	Obj(LObjBody),
-	ObjExtend(ExprId, LObjBody),
-	UnaryOp(UnaryOpType, ExprId),
-	BinaryOp {
-		lhs: ExprId,
-		op: BinaryOpType,
-		rhs: ExprId,
-	},
-	AssertExpr {
-		assert: LAssertStmt,
-		rest: ExprId,
-	},
-	Error(SourceSpan, ExprId),
-	LocalExpr(Box<LLocalExpr>),
-	Import {
-		kind: Spanned<ImportKind>,
-		path: IStr,
-	},
-	Apply {
-		applicable: ExprId,
-		args: Box<Spanned<LArgsDesc>>,
-		tailstrict: bool,
-	},
-	Index {
-		indexable: ExprId,
-		parts: Vec<LIndexPart>,
-	},
-	Function(Box<LFunction>),
-	IdentityFunction,
-	IfElse {
-		cond: ExprId,
-		cond_then: ExprId,
-		cond_else: Option<ExprId>,
-	},
-	Slice(LSliceExpr),
-	Super,
-
-	/// Allows partial evaluation of broken expression tree,
-	/// expressions with failed static analysis end up here
-	BadLocal(&'static str),
-}
-
-#[derive(Debug, Leaf)]
-pub struct LLocalExpr {
-	pub frame_shape: ClosureShape,
-	pub binds: Vec<LBind>,
-	pub body: ExprId,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LFunction {
-	pub name: Option<IStr>,
-	pub params: Vec<LParam>,
-	pub signature: FunctionSignature,
-
-	pub body_shape: ClosureShape,
-	pub body: ExprId,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LParam {
-	pub name: Option<IStr>,
-	pub destruct: LDestruct,
-
-	pub default: Option<(ClosureShape, ExprId)>,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LBind {
-	pub destruct: LDestruct,
-	pub value_shape: ClosureShape,
-	pub value: ExprId,
-}
-
-#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Leaf)]
-pub struct CaptureSlot(pub(crate) u16);
-#[derive(Debug, Clone, Copy, Hash, PartialEq, Eq, Leaf)]
-pub struct LocalSlot(pub(crate) u16);
-
-#[derive(Debug, Leaf)]
-pub enum LDestruct {
-	Full(LocalSlot),
-	#[cfg(feature = "exp-destruct")]
-	Skip,
-	#[cfg(feature = "exp-destruct")]
-	Array {
-		start: Vec<LDestruct>,
-		rest: Option<LDestructRest>,
-		end: Vec<LDestruct>,
-	},
-	#[cfg(feature = "exp-destruct")]
-	Object {
-		fields: Vec<LDestructField>,
-		rest: Option<LDestructRest>,
-	},
-}
-
-#[derive(Debug, Clone, Copy, Leaf)]
-pub enum LDestructRest {
-	Keep(LocalSlot),
-	Drop,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LDestructField {
-	pub name: IStr,
-	pub into: Option<LDestruct>,
-	pub default: Option<(ClosureShape, ExprId)>,
-}
-
-impl LDestruct {
-	pub fn each_slot<F: FnMut(LocalSlot)>(&self, f: &mut F) {
-		match self {
-			Self::Full(s) => f(*s),
-			#[cfg(feature = "exp-destruct")]
-			Self::Skip => {}
-			#[cfg(feature = "exp-destruct")]
-			Self::Array { start, rest, end } => {
-				for d in start {
-					d.each_slot(f);
-				}
-				if let Some(LDestructRest::Keep(s)) = rest {
-					f(*s);
-				}
-				for d in end {
-					d.each_slot(f);
-				}
-			}
-			#[cfg(feature = "exp-destruct")]
-			Self::Object { fields, rest } => {
-				for field in fields {
-					if let Some(into) = &field.into {
-						into.each_slot(f);
-					} else {
-						unreachable!("shorthand object destruct must store `into`");
-					}
-				}
-				if let Some(LDestructRest::Keep(s)) = rest {
-					f(*s);
-				}
-			}
-		}
-	}
-
-	pub fn slots(&self) -> SmallVec<[LocalSlot; 1]> {
-		let mut out = SmallVec::new();
-		self.each_slot(&mut |s| out.push(s));
-		out
-	}
-}
-
-#[derive(Debug, Leaf)]
-pub struct LSliceExpr {
-	pub value: ExprId,
-	pub start: Option<ExprId>,
-	pub end: Option<ExprId>,
-	pub step: Option<ExprId>,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LArgsDesc {
-	pub unnamed: Vec<ExprId>,
-	pub names: Vec<IStr>,
-	pub values: Vec<ExprId>,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LAssertStmt {
-	pub cond: Spanned<ExprId>,
-	pub message: Option<ExprId>,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LIndexPart {
-	pub span: SourceSpan,
-	pub value: ExprId,
-	#[cfg(feature = "exp-null-coaelse")]
-	pub null_coaelse: bool,
-}
-
-#[derive(Debug, Leaf)]
-pub enum LObjBody {
-	MemberList(Box<LObjMembers>),
-	StaticMembers(Box<LObjStaticMembers>),
-	ObjComp(Box<LObjComp>),
-}
-
-#[derive(Debug, Leaf)]
-pub struct LObjMembers {
-	pub frame_shape: ClosureShape,
-	/// If current object identity (`super`/`this`/`$`) is used, `this` should
-	/// be saved to the specified local slot.
-	pub this: Option<LocalSlot>,
-	/// Set if dollar should also be assigned to object identity, `this` should also be set (TODO: proper type-level validation)
-	pub set_dollar: bool,
-	/// True iff `super` is referenced by this object's members.
-	pub uses_super: bool,
-
-	pub locals: Vec<LBind>,
-	pub asserts: Option<Box<LObjAsserts>>,
-	pub fields: Vec<LFieldMember>,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LObjStaticMembers {
-	pub frame_shape: ClosureShape,
-	pub this: Option<LocalSlot>,
-	pub set_dollar: bool,
-	pub uses_super: bool,
-
-	pub locals: Vec<LBind>,
-	pub asserts: Option<Box<LObjAsserts>>,
-
-	pub shape: ObjShape,
-	pub bindings: Vec<(ClosureShape, ExprId)>,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LObjComp {
-	pub frame_shape: ClosureShape,
-	pub this: Option<LocalSlot>,
-	pub set_dollar: bool,
-	pub uses_super: bool,
-
-	pub locals: Vec<LBind>,
-	pub field: LFieldMember,
-	pub compspecs: Vec<LCompSpec>,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LFieldMember {
-	pub name: LFieldName,
-	pub plus: bool,
-	pub visibility: Visibility,
-	pub value: (ClosureShape, ExprId),
-}
-
-#[derive(Debug, Leaf)]
-pub struct LClosure<T> {
-	pub shape: ClosureShape,
-	pub value: T,
-}
-
-#[derive(Debug, Leaf)]
-pub struct LObjAsserts {
-	pub shape: ClosureShape,
-	pub asserts: Vec<LAssertStmt>,
-}
-
-#[derive(Debug, Leaf)]
-pub enum LFieldName {
-	Fixed(IStr),
-	Dyn(ExprId),
-}
-impl LFieldName {
-	fn function_name(&self) -> Option<IStr> {
-		match self {
-			LFieldName::Fixed(istr) => Some(istr.clone()),
-			LFieldName::Dyn(_) => None,
-		}
-	}
-}
-
-#[derive(Debug, Leaf)]
-pub struct LArrComp {
-	pub value_shape: ClosureShape,
-	pub value: ExprId,
-	pub compspecs: Vec<LCompSpec>,
-}
-
-#[derive(Debug, Leaf)]
-pub enum LCompSpec {
-	If(ExprId),
-	For {
-		frame_shape: ClosureShape,
-		destruct: LDestruct,
-		over: ExprId,
-		/// Is `over` does not depend on any variable introduced by an earlier for-spec in this comprehension chain
-		/// Note: If true, then the `over` expression should be evaluated OUTSIDE of the compspec closure, using the
-		/// outer arraycomp/objcomp context.
-		loop_invariant: bool,
-	},
-	#[cfg(feature = "exp-object-iteration")]
-	ForObj {
-		frame_shape: ClosureShape,
-		key: LocalSlot,
-		visibility: jrsonnet_ir::Visibility,
-		value: LDestruct,
-		over: ExprId,
-		/// Note: If true, then the `over` expression should be evaluated OUTSIDE of the compspec closure, using the
-		/// outer arraycomp/objcomp context.
-		loop_invariant: bool,
-	},
 }
 
 struct FrameAlloc<'s> {
@@ -754,7 +411,7 @@ impl PendingBody<'_> {
 			.drain(closures.first_in_frame.idx()..)
 			.collect();
 		for (i, def) in drained.iter().enumerate().rev() {
-			let id = LocalId(closures.first_in_frame.0 + arridx(i));
+			let id = closures.first_in_frame.offset(i);
 			let stack_locals = stack
 				.local_by_name
 				.get_mut(&def.name)
@@ -864,15 +521,15 @@ impl Closures {
 
 	fn iter_specs(&self) -> impl Iterator<Item = Closure<'_>> {
 		let mut refs = self.referenced.as_slice();
-		let mut next_id = self.first_in_frame.0;
+		let mut next_id = self.first_in_frame;
 		self.spec_shapes.iter().map(move |(refs_len, dest_count)| {
 			let (this_refs, rest) = refs.split_at(*refs_len);
 			refs = rest;
 			let start = next_id;
-			next_id += arridx(*dest_count);
+			next_id = next_id.offset(*dest_count);
 			Closure {
 				references: this_refs,
-				ids: start..next_id,
+				ids: start.0..next_id.0,
 			}
 		})
 	}
@@ -1123,7 +780,7 @@ impl AnalysisStack {
 	}
 
 	fn next_local_id(&self) -> LocalId {
-		LocalId(arridx(self.local_defs.len()))
+		LocalId::from_index(self.local_defs.len())
 	}
 
 	fn report_error(&mut self, msg: impl Into<String>, span: Option<Span>) {
@@ -1837,6 +1494,14 @@ fn try_lower_static(members: LObjMembers) -> Result<LObjStaticMembers, LObjMembe
 	})
 }
 
+/// Name given to a function defined as a value of the field: only statically named fields provide one.
+fn field_function_name(name: &LFieldName) -> Option<IStr> {
+	match name {
+		LFieldName::Fixed(istr) => Some(istr.clone()),
+		LFieldName::Dyn(_) => None,
+	}
+}
+
 fn analyze_obj_members(
 	members: &ObjMembers,
 	stack: &mut AnalysisStack,
@@ -1882,7 +1547,7 @@ fn analyze_obj_members(
 					let value = stack.in_using_closure(|stack| {
 						if let Some(params) = &f.params {
 							analyze_function(
-								name.function_name(),
+								field_function_name(&name),
 								f.name.span,
 								params,
 								&f.value,
@@ -2212,112 +1877,6 @@ pub struct AnalysisReport {
 	pub root_analysis: AnalysisResult,
 	pub diagnostics_list: Vec<Diagnostic>,
 	pub errored: bool,
-}
-
-/// Only useful for slot reference analysis
-pub trait LVisitor: Sized {
-	fn visit_lexpr(&mut self, code: &Code, e: ExprId) {
-		visit_lexpr(self, code, e);
-	}
-	fn visit_lslot(&mut self, _slot: LSlot) {}
-	fn visit_closure(&mut self, shape: &ClosureShape) {
-		for &s in &*shape.captures {
-			self.visit_lslot(s);
-		}
-	}
-}
-
-pub fn visit_lexpr<V: LVisitor>(v: &mut V, code: &Code, e: ExprId) {
-	match code.expr(e) {
-		LExpr::Slot(s) => v.visit_lslot(*s),
-		LExpr::Trivial(_)
-		| LExpr::ArrConst(_)
-		| LExpr::BadLocal(_)
-		| LExpr::Import { .. }
-		| LExpr::IdentityFunction
-		| LExpr::Super => {}
-		LExpr::Arr { shape, items: _ } => v.visit_closure(shape),
-		LExpr::ArrComp(c) => {
-			v.visit_closure(&c.value_shape);
-			for s in &c.compspecs {
-				match s {
-					// Outer-scope references reach closure over frame_shape
-					LCompSpec::If(_e) => {}
-					LCompSpec::For { frame_shape, .. } => v.visit_closure(frame_shape),
-					#[cfg(feature = "exp-object-iteration")]
-					LCompSpec::ForObj { frame_shape, .. } => v.visit_closure(frame_shape),
-				}
-			}
-		}
-		LExpr::Obj(b) => visit_l_obj_body(v, b),
-		LExpr::ObjExtend(base, b) => {
-			v.visit_lexpr(code, *base);
-			visit_l_obj_body(v, b);
-		}
-		LExpr::UnaryOp(_op, e) => v.visit_lexpr(code, *e),
-		LExpr::BinaryOp { lhs, rhs, .. } => {
-			v.visit_lexpr(code, *lhs);
-			v.visit_lexpr(code, *rhs);
-		}
-		LExpr::AssertExpr { assert, rest } => {
-			v.visit_lexpr(code, assert.cond.value);
-			if let Some(m) = assert.message {
-				v.visit_lexpr(code, m);
-			}
-			v.visit_lexpr(code, *rest);
-		}
-		LExpr::Error(_, e) => v.visit_lexpr(code, *e),
-		LExpr::LocalExpr(l) => v.visit_closure(&l.frame_shape),
-		LExpr::Apply {
-			applicable, args, ..
-		} => {
-			v.visit_lexpr(code, *applicable);
-			for u in &args.value.unnamed {
-				v.visit_lexpr(code, *u);
-			}
-			for n in &args.value.values {
-				v.visit_lexpr(code, *n);
-			}
-		}
-		LExpr::Index { indexable, parts } => {
-			v.visit_lexpr(code, *indexable);
-			for p in parts {
-				v.visit_lexpr(code, p.value);
-			}
-		}
-		LExpr::Function(f) => v.visit_closure(&f.body_shape),
-		LExpr::IfElse {
-			cond,
-			cond_then,
-			cond_else,
-		} => {
-			v.visit_lexpr(code, *cond);
-			v.visit_lexpr(code, *cond_then);
-			if let Some(e) = cond_else {
-				v.visit_lexpr(code, *e);
-			}
-		}
-		LExpr::Slice(s) => {
-			v.visit_lexpr(code, s.value);
-			if let Some(e) = s.start {
-				v.visit_lexpr(code, e);
-			}
-			if let Some(e) = s.end {
-				v.visit_lexpr(code, e);
-			}
-			if let Some(e) = s.step {
-				v.visit_lexpr(code, e);
-			}
-		}
-	}
-}
-
-fn visit_l_obj_body<V: LVisitor>(v: &mut V, b: &LObjBody) {
-	match b {
-		LObjBody::MemberList(m) => v.visit_closure(&m.frame_shape),
-		LObjBody::StaticMembers(m) => v.visit_closure(&m.frame_shape),
-		LObjBody::ObjComp(c) => v.visit_closure(&c.frame_shape),
-	}
 }
 
 #[cfg(test)]

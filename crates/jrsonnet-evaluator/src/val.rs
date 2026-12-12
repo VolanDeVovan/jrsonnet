@@ -13,12 +13,11 @@ use jrsonnet_types::ValType;
 
 pub use crate::arr::{ArrayLike, HeapArr, LocalArr};
 use crate::{
-	HeapObj, LocalObj, NumValue, Result,
-	analyze::TrivialVal,
-	bail,
+	HeapObj, LocalObj, NumValue, Result, bail,
 	error::{Error, ErrorBox, ErrorKind::*},
 	evaluate::operator::{evaluate_compare_op, evaluate_mod_op},
 	function::{FuncDesc, HeapFunc, LocalFunc, builtin::Builtin},
+	lir::TrivialVal,
 	manifest::{ManifestFormat, ToStringFormat},
 	typed::BoundedUsize,
 };

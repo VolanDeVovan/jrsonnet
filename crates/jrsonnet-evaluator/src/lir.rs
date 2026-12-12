@@ -1,6 +1,6 @@
 //! Lowered IR (LIR): the representation the evaluator executes.
 //!
-//! This module is the single definition site of the lowered IR:
+//! This module defines the lowered IR (object shapes embedded into it live in [`crate::obj`]):
 //!
 //! - the container: [`Code`] (expression arena of one source file), [`ExprId`] (index into it),
 //!   [`Lir`]/[`HeapLir`] (GC projections into a `Code`);
@@ -9,7 +9,7 @@
 //! - [`LocalId`]: the frame-independent numbering of locals, which the producer resolves into slots;
 //! - [`LVisitor`]: a walk over slot references of an already built expression.
 //!
-//! LIR is produced from the AST by [`crate::analyze`]; nothing here depends on the analysis pass.
+//! LIR is produced from the AST by [`crate::analyze`]; nothing here names an item of the analysis pass.
 
 use std::{
 	cell::Cell,
